@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>凱銀合作分潤 · TEAM 2</title>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  :root{--bg:#F3F5F9;--card:#FFFFFF;--card-soft:#EEF2F8;--ink:#1E2A3A;--ink-soft:#66748A;--line:#DCE3EE;
+    --navy:#002B5C;--navy-deep:#001A3A;--navy-tint:#E6EDF6;--orange:#EE7D00;--orange-deep:#C96500;--orange-tint:#FDF1E3;
+    --teal:#2E7D9A;--teal-tint:#E2F0F5;--warn:#C0392B;--warn-bg:#FBE9E7;--ok:#1E6B4A;--ok-bg:#E5F3EC;
+    --shadow:0 1px 2px rgba(0,27,58,.05),0 6px 20px rgba(0,27,58,.07);--radius:14px;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:15px;padding:0 0 40px}
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy-deep));color:#fff;padding:18px 16px 16px;text-align:center;border-radius:0 0 22px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--orange)}
+  header .team{display:inline-block;background:var(--orange);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:1px;padding:2px 10px;border-radius:999px}
+  header h1{margin:6px 0 0;font-size:19px;font-weight:700;letter-spacing:.5px}
+  header .sub{margin:3px 0 0;font-size:12.5px;opacity:.88}
+  .greet{margin:8px auto 0;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);padding:4px 12px;border-radius:999px;font-size:12.5px}
+  .greet img{width:22px;height:22px;border-radius:50%;object-fit:cover;background:#fff3}
+  .tabbar{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:12px 16px 8px;margin:0 auto;max-width:640px;scrollbar-width:none}
+  .tabbar::-webkit-scrollbar{display:none}
+  .tab{flex:none;padding:7px 15px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink-soft);font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .tab.active{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 3px 10px rgba(0,43,92,.3)}
+  .status{font-size:11.5px;text-align:center;color:var(--ink-soft);margin:2px 0 8px;min-height:15px}
+  .page{display:none}.page.active{display:block}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;border:1px solid var(--line)}
+  .card h2{margin:0 0 12px;font-size:14px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:8px}
+  .card h2 .dot{width:4px;height:15px;border-radius:2px;background:var(--orange);flex:none}
+  .field{margin-bottom:11px}.field:last-child{margin-bottom:0}
+  .field label{display:block;font-size:12.5px;color:var(--ink-soft);margin-bottom:5px;font-weight:600}
+  .field .hint{font-weight:400;color:#93A0B3;font-size:11.5px}
+  input,select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:15px;color:var(--ink);font-family:inherit;min-width:0}
+  input:focus,select:focus{outline:none;border-color:var(--navy)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .rline{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .rline:last-child{border-bottom:none}.rline .k{color:var(--ink-soft)}.rline .v{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+  .rline.sum .k{color:var(--ink);font-weight:700}.rline.sum .v{color:var(--navy)}
+  .pill{font-size:11.5px;padding:2px 9px;border-radius:999px;background:var(--navy-tint);color:var(--navy);font-weight:700}
+  .seg{display:flex;background:var(--card-soft);border-radius:11px;padding:3px;gap:3px;margin-bottom:12px}
+  .seg button{flex:1;border:none;background:transparent;padding:9px 6px;border-radius:9px;font-family:inherit;font-size:13.5px;font-weight:700;color:var(--ink-soft);cursor:pointer;line-height:1.3}
+  .seg button.on{background:var(--card);color:var(--navy);box-shadow:0 1px 4px rgba(0,27,58,.12)}
+  .seg button.on.o{color:var(--orange-deep)}
+  .seg button small{display:block;font-size:11px;font-weight:500;opacity:.85}
+  .settle{background:linear-gradient(135deg,var(--navy-tint),#F4F7FB);border-radius:12px;padding:12px 14px;margin-top:4px}
+  .settle .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;font-size:14.5px}
+  .settle .row+.row{border-top:1px solid rgba(0,43,92,.1)}
+  .settle .row b{font-size:19px;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .settle .row.in b{color:var(--orange-deep)}
+  button.btn{width:100%;padding:13px;border:none;border-radius:12px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;background:var(--navy);color:#fff;box-shadow:0 4px 12px rgba(0,43,92,.25)}
+  button.btn:active{transform:scale(.98)}
+  button.btn.ghost{background:var(--card-soft);color:var(--navy);box-shadow:none}
+  button.btn.orange{background:var(--orange);box-shadow:0 4px 12px rgba(238,125,0,.3)}
+  button.btn.danger{background:var(--warn);box-shadow:none}
+  .msg{font-size:13px;padding:10px 12px;border-radius:10px;margin-top:8px;line-height:1.5}
+  .msg.ok{background:var(--ok-bg);color:var(--ok)}.msg.err{background:var(--warn-bg);color:var(--warn)}.msg.info{background:var(--navy-tint);color:var(--navy)}
+  .sheet-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+  table.sheet{border-collapse:collapse;font-size:12.5px;min-width:100%;white-space:nowrap}
+  table.sheet th,table.sheet td{padding:7px 9px;border-bottom:1px solid var(--card-soft)}
+  table.sheet th{background:var(--navy-tint);color:var(--navy);font-weight:700;text-align:left}
+  table.sheet td.num,table.sheet th.num{text-align:right;font-variant-numeric:tabular-nums}
+  table.sheet tr.on td{background:var(--orange-tint);font-weight:700}
+  table.sheet tr.tot td{font-weight:700;border-top:1.5px solid var(--line)}
+  table.sheet tr.grp td{background:var(--navy-tint);color:var(--navy);font-weight:700}
+  .tag{display:inline-block;padding:1px 7px;border-radius:6px;font-size:11px;font-weight:700}
+  .tag.in{background:var(--navy-tint);color:var(--navy)}.tag.out{background:var(--orange-tint);color:var(--orange-deep)}
+  .note{font-size:11.5px;color:var(--ink-soft);line-height:1.55}
+  .formula{background:var(--card-soft);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.75;margin-top:8px;font-variant-numeric:tabular-nums}
+  .foot{font-size:11px;color:#93A0B3;text-align:center;margin-top:14px;line-height:1.6;padding:0 6px}
+  .ebtn{padding:3px 10px;border:1px solid var(--line);background:var(--card);border-radius:7px;cursor:pointer;font-size:14px}
+  .collapse-h{cursor:pointer;user-select:none;margin:0!important}
+  .chk{display:flex;align-items:center;gap:9px;margin-top:8px;font-size:13px;cursor:pointer;padding:8px 10px;background:var(--navy-tint);border-radius:10px}
+  .chk input{width:18px;height:18px;padding:0;margin:0;flex:none;accent-color:var(--navy)}
+  @media (max-width:380px){.grid3{grid-template-columns:1fr 1fr}}
+  .hlbox{background:linear-gradient(135deg,var(--navy),#0A3D78);border-radius:12px;padding:14px;text-align:center;margin-top:6px;color:#fff}
+  .hlbox .cap{font-size:12px;opacity:.85;font-weight:600}
+  .hlbox .amt{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+  .tipbox{font-size:12px;color:var(--navy);background:var(--navy-tint);border-radius:8px;padding:6px 9px;margin:-4px 0 8px}
+  .attr{font-size:13px;margin:-2px 0 10px;font-weight:700;border-radius:8px;padding:7px 10px;line-height:1.5}
+  .attr.self{color:var(--teal);background:var(--teal-tint);border:1px solid var(--teal)}
+  .attr.in{color:var(--navy);background:var(--navy-tint);border:1px solid var(--navy)}
+  .attr.out{color:var(--orange-deep);background:var(--orange-tint);border:1px solid var(--orange)}
+  .tag{margin-right:6px}.tag.self{background:var(--teal-tint);color:var(--teal)}
+  .editbox{margin-top:12px;padding:12px;border:1.5px solid var(--orange);border-radius:12px;background:var(--orange-tint)}
+  .editttl{font-weight:700;margin-bottom:8px;color:var(--orange-deep)}
+  table.sheet td.on{background:var(--orange-tint);font-weight:700}
+  td.notecell{white-space:normal;min-width:80px;font-size:11.5px;color:var(--ink-soft)}
+  .settle .row.net{border-top:1.5px solid rgba(0,43,92,.25);margin-top:4px;padding-top:9px}
+  .settle .row.net span{font-weight:700;font-size:13.5px}
+  .settle .row.net b{color:var(--teal)}
+</style>
+</head>
+<body>
+<header>
+  <span class="team">TEAM 2</span>
+  <h1>凱銀合作分潤試算</h1>
+  <p class="sub" id="h_sub"></p>
+  <div class="greet" id="greet" style="display:none"><img id="avatar" alt=""><span id="uname">—</span></div>
+</header>
+<div class="tabbar" id="tabbar"></div>
+<div class="wrap">
+  <div class="status" id="status"></div>
+
+  <!-- 試算 -->
+  <div class="page active" id="p-calc">
+    <div class="card">
+      <h2><span class="dot"></span>試算</h2>
+      <div class="field"><label>月份</label><select id="c_month"></select></div>
+      <div class="grid3" style="margin-top:2px">
+        <div class="field"><label>自己手收 a</label><input type="number" id="c_a" inputmode="numeric"></div>
+        <div class="field"><label>獎勵折扣</label><input type="number" id="c_disc" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label>前期遞延</label><input type="number" id="c_def" inputmode="numeric"></div>
+      </div>
+      <div class="note">凱銀介紹手收、介紹給凱銀的手續費收入由「明細」當月自動加總；改上面 a／折扣／遞延可即時試算，按下方存回本月。</div>
+      <button class="btn ghost" id="c_save" style="margin-top:10px">儲存本月參數（a／折扣／遞延）</button>
+      <div class="msg" id="c_msg" style="display:none"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="collapse-h" id="set_toggle"><span class="dot"></span>責任額與分潤設定 <span style="font-size:11.5px;font-weight:400;color:var(--ink-soft)">（平常不用動，點此展開）</span><span id="set_arrow" style="margin-left:auto;color:var(--ink-soft);font-size:16px">▸</span></h2>
+      <div id="set_body" style="display:none;margin-top:12px">
+        <div class="grid3">
+          <div class="field"><label>月薪</label><input type="number" id="s_salary" inputmode="numeric"></div>
+          <div class="field"><label>年薪月數</label><input type="number" id="s_months" inputmode="numeric"></div>
+          <div class="field"><label>倍數</label><input type="number" id="s_mult" inputmode="decimal"></div>
+        </div>
+        <div class="field"><label>自訂責任額 <span class="hint" id="s_duty_hint"></span></label><input type="number" id="s_duty" inputmode="numeric" placeholder="留空＝月薪 × 月數 ÷ 12 × 倍數"></div>
+        <div class="grid3">
+          <div class="field"><label>凱銀分得 %</label><input type="number" id="s_share" inputmode="decimal"></div>
+          <div class="field"><label>稅率 %</label><input type="number" id="s_tax" inputmode="decimal"></div>
+          <div class="field"><label>手續費預設 %</label><input type="number" id="s_rate" inputmode="decimal" step="0.1"></div>
+        </div>
+        <div class="field"><label>新月份預設獎勵折扣 <span class="hint">如 0.1</span></label><input type="number" id="s_disc" step="0.01" inputmode="decimal"></div>
+        <button class="btn ghost" id="s_save">儲存設定</button>
+        <div class="msg" id="s_msg" style="display:none"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>本月手收（自動帶入）</h2>
+      <div id="o_fees"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>本月總獎金</h2>
+      <div class="rline"><span class="k">責任額 d</span><span class="v" id="o_d"></span></div>
+      <div class="rline"><span class="k">應扣總額</span><span class="v" id="o_duty"></span></div>
+      <div class="rline"><span class="k">總手收（a ＋ 凱銀介紹）</span><span class="v" id="o_total"></span></div>
+      <div class="rline"><span class="k">淨收入 e</span><span class="v" id="o_e"></span></div>
+      <div class="rline"><span class="k">落點式比例</span><span class="v"><span class="pill" id="o_rate"></span></span></div>
+      <div class="hlbox"><div class="cap">總獎金（稅後）</div><div class="amt" id="o_aftertax"></div></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>凱銀介紹 · 稅後 55 分</h2>
+      <div class="seg" id="method_seg">
+        <button type="button" data-m="A">算法 a<small>套用獎金公式</small></button>
+        <button type="button" data-m="B">算法 b<small>手收直接扣稅對半</small></button>
+      </div>
+      <div class="sheet-wrap"><table class="sheet"><thead><tr><th>對象</th><th class="num">介紹手收</th><th class="num">算法 a</th><th class="num">算法 b</th></tr></thead><tbody id="in_body"></tbody></table></div>
+      <div class="note" style="margin-top:6px">凱銀 RM 列＝分得金額（稅後）；橘底為目前採用。算法 a：稅後總獎金 × 凱銀介紹占總手收比例 × 55 分，再依各 RM 介紹手收比例分。算法 b：介紹手收 × (1−稅) × 55 分。</div>
+      <div class="formula" id="f_in"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span><span><span class="fa"></span>介紹給凱銀 · 凱銀付<span class="fa"></span></span></h2>
+      <div class="sheet-wrap"><table class="sheet"><thead><tr><th>凱銀 RM</th><th class="num">手續費收入</th><th class="num">凱銀付<span class="fa"></span></th></tr></thead><tbody id="out_body"></tbody></table></div>
+      <div class="note" style="margin-top:6px">每筆依該筆比例計算（預設 <span id="def_rate_lbl">10%</span>，新增或明細可逐筆改；凱銀限定、RM 沒有實質獎金的商品可改成其他比例或 0）。</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>撥付</h2>
+      <div class="settle" id="settle"></div>
+      <div class="msg" id="advice" style="display:none"></div>
+    </div>
+
+    <label class="chk"><input type="checkbox" id="send_detail" checked><span>附上<b>本月客戶明細</b>（每位客戶一行）</span></label>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn" id="sendBtnPlain" style="flex:1;font-size:13.5px">傳送（不含算式）</button>
+      <button class="btn ghost" id="sendBtnCalc" style="flex:1;font-size:13.5px">傳送（含算式）</button>
+    </div>
+    <button class="btn ghost" id="sendBtnCompare" style="margin-top:8px;font-size:13.5px">傳送算法 a／b 比較</button>
+    <div class="note" style="margin-top:6px;text-align:center">不含算式：給凱銀 RM 看最終金額；含算式：完整推算；比較：兩種算法並列。<br>在 LINE 內開啟會跳出選擇聊天室，否則顯示視窗可複製。</div>
+  </div>
+
+  <!-- 新增手收 -->
+  <div class="page" id="p-add">
+    <div class="card">
+      <h2><span class="dot"></span>新增手收</h2>
+      <div class="field"><label>客戶</label><select id="a_cust"></select></div>
+      <div class="tipbox">💡 選最上面的<b>「<span class="fa"></span>（累加到自己手收 a）」</b>＝累加到自己手收 a（不記入客戶明細）</div>
+      <div id="a_attr" class="note" style="margin:-2px 0 10px"></div>
+      <div class="grid2">
+        <div class="field"><label>計獎月份 <span class="hint">如 202612</span></label><input type="text" id="a_month" inputmode="numeric"></div>
+        <div class="field"><label id="a_fee_lbl">手收（元）</label><input type="number" id="a_fee" inputmode="numeric"></div>
+      </div>
+      <div class="grid2" id="a_out_box" style="display:none">
+        <div class="field"><label>分得比例 % <span class="hint">可手改</span></label><input type="number" id="a_rate" inputmode="decimal" step="0.1"></div>
+        <div class="field"><label>產品／備註</label><input type="text" id="a_note"></div>
+      </div>
+      <button class="btn" id="a_submit">寫入明細</button>
+      <div class="msg" id="a_msg" style="display:none"></div>
+    </div>
+    <div class="card">
+      <h2><span class="dot"></span>自己手收 a 清單 <span class="pill" id="selfa_count" style="margin-left:auto"></span></h2>
+      <div class="note" style="margin-bottom:6px">累加到<span class="fa"></span>「自己手收 a」的紀錄，點 ✎ 可修改或刪除。</div>
+      <div class="sheet-wrap"><table class="sheet"><thead><tr><th></th><th>月份</th><th class="num">手收 a</th></tr></thead><tbody id="selfa_body"></tbody></table></div>
+      <div id="sa_edit" class="editbox" style="display:none">
+        <div class="editttl">✎ 修改自己手收 a</div>
+        <div id="sa_head" class="note" style="margin-bottom:8px"></div>
+        <div class="field"><label>手收 a（元）</label><input type="number" id="sa_val" inputmode="numeric"></div>
+        <div style="display:flex;gap:8px"><button class="btn" id="sa_save" style="flex:1">儲存</button><button class="btn ghost" id="sa_cancel" style="flex:1">取消</button></div>
+        <button class="btn danger" id="sa_del" style="margin-top:8px">🗑 刪除此筆</button>
+        <div class="msg" id="sa_msg" style="display:none"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="dot"></span>找不到客戶？新增客戶</h2>
+      <div class="field"><label>客戶姓名</label><input type="text" id="nc_name"></div>
+      <div class="grid2">
+        <div class="field"><label>來源</label><select id="nc_dir"></select></div>
+        <div class="field"><label>凱銀 RM</label><select id="nc_rm"></select></div>
+      </div>
+      <div class="note" style="margin-bottom:8px">來源決定這位客戶的手收怎麼算：凱銀介紹→稅後 55 分給該 RM；<span class="fa"></span>介紹給凱銀→凱銀依手續費收入 × 比例付<span class="fa"></span>。</div>
+      <button class="btn ghost" id="nc_submit">新增客戶</button>
+      <div class="msg" id="nc_msg" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- 客戶 -->
+  <div class="page" id="p-cust">
+    <div class="card">
+      <h2><span class="dot"></span>客戶手收・貢獻度 <span class="pill" id="cust_count" style="margin-left:auto"></span></h2>
+      <div class="note" style="margin-bottom:6px">依累積金額由高到低；貢獻度＝占同來源全部金額的比例。點 ✎ 可改客戶資料。</div>
+      <div class="sheet-wrap"><table class="sheet"><thead><tr><th></th><th>姓名</th><th>RM</th><th class="num">累積</th><th class="num">貢獻度</th></tr></thead><tbody id="cust_body"></tbody></table></div>
+      <div id="ce_edit" class="editbox" style="display:none">
+        <div class="editttl">✎ 修改客戶</div>
+        <div class="field"><label>客戶姓名</label><input type="text" id="ce_name"></div>
+        <div class="grid2">
+          <div class="field"><label>來源</label><select id="ce_dir"></select></div>
+          <div class="field"><label>凱銀 RM</label><select id="ce_rm"></select></div>
+        </div>
+        <div class="note" style="margin-bottom:8px">只改客戶資料，已寫入的明細不會跟著變（要改請到「明細」逐筆改）。</div>
+        <div style="display:flex;gap:8px"><button class="btn" id="ce_save" style="flex:1">儲存</button><button class="btn ghost" id="ce_cancel" style="flex:1">取消</button></div>
+        <div class="msg" id="ce_msg" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 明細 -->
+  <div class="page" id="p-detail">
+    <div class="card">
+      <h2><span class="dot"></span>明細 <span class="pill" id="detail_count" style="margin-left:auto"></span></h2>
+      <div class="grid2">
+        <div class="field"><label>篩選月份</label><select id="d_month"></select></div>
+        <div class="field"><label>篩選凱銀 RM</label><select id="d_rm"></select></div>
+      </div>
+      <div class="note" style="margin-bottom:6px">點左側 ✎ 可修改或刪除。</div>
+      <div class="sheet-wrap"><table class="sheet"><thead><tr><th></th><th>客戶</th><th>RM</th><th class="num">金額</th><th class="num">比例</th><th>備註</th></tr></thead><tbody id="detail_body"></tbody></table></div>
+      <div id="d_edit" class="editbox" style="display:none">
+        <div class="editttl">✎ 修改明細</div>
+        <div class="grid2">
+          <div class="field"><label>來源</label><select id="e_dir"></select></div>
+          <div class="field"><label>凱銀 RM</label><select id="e_rm"></select></div>
+        </div>
+        <div class="field"><label>客戶</label><input type="text" id="e_cust"></div>
+        <div class="grid3">
+          <div class="field"><label>月份</label><input type="text" id="e_month" inputmode="numeric"></div>
+          <div class="field"><label id="e_fee_lbl">金額</label><input type="number" id="e_fee" inputmode="numeric"></div>
+          <div class="field" id="e_rate_box"><label>比例 %</label><input type="number" id="e_rate" inputmode="decimal" step="0.1"></div>
+        </div>
+        <div class="field"><label>產品／備註</label><input type="text" id="e_note"></div>
+        <div style="display:flex;gap:8px"><button class="btn" id="e_save" style="flex:1">儲存</button><button class="btn ghost" id="e_cancel" style="flex:1">取消</button></div>
+        <button class="btn danger" id="e_del" style="margin-top:8px">🗑 刪除此筆</button>
+        <div class="msg" id="e_msg" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 月報 -->
+  <div class="page" id="p-report">
+    <div class="card">
+      <h2><span class="dot"></span>月報（依目前採用算法，即時計算）</h2>
+      <div class="sheet-wrap"><table class="sheet"><thead id="report_head"></thead><tbody id="report_body"></tbody></table></div>
+      <div class="note" style="margin-top:6px">付 RM＝<span class="fa"></span>付凱銀 RM（稅後 55 分）；凱銀付＝凱銀付<span class="fa"></span>；淨得＝稅後總獎金 − 付 RM ＋ 凱銀付（參考）。</div>
+    </div>
+  </div>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<div id="msgModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(0,26,58,.5);align-items:center;justify-content:center;padding:16px">
+  <div style="background:var(--card);border-radius:16px;max-width:560px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:var(--shadow);overflow:hidden">
+    <div style="padding:13px 16px;font-weight:700;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;color:var(--navy)">
+      <span>試算結果（可複製貼到聊天室）</span>
+      <button type="button" id="mm_close" style="border:none;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--ink-soft);padding:0 4px">✕</button>
+    </div>
+    <textarea id="mm_text" readonly style="flex:1;margin:0;border:none;outline:none;padding:14px 16px;font-family:inherit;font-size:13px;line-height:1.6;resize:none;background:var(--card);color:var(--ink);white-space:pre;overflow:auto;min-height:220px"></textarea>
+    <div style="padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px">
+      <button type="button" class="btn" id="mm_copy" style="flex:1">複製全部</button>
+      <button type="button" class="btn ghost" id="mm_done" style="flex:1">關閉</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== 團隊設定（每支程式只改這裡） ====== */
+const TEAM = {"team":"TEAM 2","fa":"夙君","rms":["博明","Benny"],"salary":60000,"months":14,"mult":3,"disc":0.1,"liffId":"","dbUrl":"https://kgi-team2-default-rtdb.firebaseio.com/db.json"};
+const DB_URL  = TEAM.dbUrl;
+const LIFF_ID = TEAM.liffId||'';
+const FA = TEAM.fa, RMS = TEAM.rms;
+const DEF_CFG = {method:'A',share:0.5,tax:0.2,defRate:0.1,salary:TEAM.salary,months:TEAM.months,mult:TEAM.mult,duty:null,disc:TEAM.disc};
+
+/* ====== 工具 ====== */
+const $=id=>document.getElementById(id);
+const fmt=n=>{if(!isFinite(n))n=0;return Math.round(n).toLocaleString('en-US');};
+const pct=n=>{const v=Math.round(n*1000)/10;return (Number.isInteger(v)?v.toFixed(0):v.toFixed(1))+'%';};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function curYM(){const d=new Date();return String(d.getFullYear())+String(d.getMonth()+1).padStart(2,'0');}
+function fillSelect(sel,arr,val){sel.innerHTML='';arr.forEach(o=>{const op=document.createElement('option');op.value=(typeof o==='object'?o.v:o);op.textContent=(typeof o==='object'?o.t:o);sel.appendChild(op);});if(val!=null)sel.value=val;}
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+const DIR_LAB={in:'凱銀介紹',out:FA+'介紹給凱銀'};
+const DIR_FULL={in:'凱銀介紹 → '+FA,out:FA+'介紹 → 凱銀'};
+function bracket(e){if(e<=0)return 0;if(e<=200000)return .35;if(e<=400000)return .40;if(e<=600000)return .45;return .50;}
+const SELF_OPT='__SELF_A__';
+function armBtn(btn,label,cb){if(btn.dataset.arm!=='1'){btn.dataset.arm='1';btn.textContent='⚠️ 確定刪除？再按一次';setTimeout(()=>{if(btn.dataset.arm==='1'){btn.dataset.arm='0';btn.textContent=label;}},4000);return;}btn.dataset.arm='0';btn.textContent=label;cb();}
+function showMsg(id,cls,text){const m=$(id);m.style.display='block';m.className='msg'+(cls?' '+cls:'');m.textContent=text;}
+
+/* ====== 資料 ====== */
+let DB={cfg:{...DEF_CFG},gz:[],md:[],mp:[],raw:null};
+const vals=x=>x?Object.values(x).filter(Boolean):[];
+function loadData(s){
+  s=s||{};
+  DB.cfg={...DEF_CFG,...(s.cfg||{})};
+  DB.gz=vals(s.gz).map(c=>({n:String(c.n||''),d:c.d==='out'?'out':'in',rm:String(c.rm||'')}));
+  DB.md=vals(s.md).map(r=>({id:r.id||newId(),n:String(r.n||''),m:String(r.m||''),f:Number(r.f)||0,d:r.d==='out'?'out':'in',rm:String(r.rm||''),r:(r.r!=null&&r.r!=='')?Number(r.r):null,note:String(r.note||'')}));
+  DB.mp=vals(s.mp).map(p=>({m:String(p.m),a:Number(p.a)||0,disc:(p.disc!=null?Number(p.disc):DB.cfg.disc),def:Number(p.def)||0}));
+}
+function monthParam(m){return DB.mp.find(p=>p.m===String(m))||{m:String(m),a:0,disc:DB.cfg.disc,def:0};}
+function rateOf(x){return (x.r!=null&&isFinite(x.r))?x.r:DB.cfg.defRate;}
+function dutyCalc(){const c=DB.cfg;return c.salary*c.months/12*c.mult;}
+function dutyBase(){const c=DB.cfg;return (c.duty!=null&&c.duty!==''&&isFinite(Number(c.duty)))?Number(c.duty):dutyCalc();}
+function allMonths(){return [...new Set(DB.md.map(x=>x.m).concat(DB.mp.filter(p=>p.a||p.def).map(p=>p.m)))].filter(Boolean).sort();}
+
+async function refresh(){
+  try{const r=await fetch(DB_URL,{headers:{'Accept':'application/json'},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();DB.raw=j||{};loadData(DB.raw);return {ok:true};}
+  catch(e){DB.raw=null;loadData({});return {ok:false,error:String(e)};}
+}
+async function writeDB(mutator){
+  let cur=null;
+  try{const r=await fetch(DB_URL,{headers:{'Accept':'application/json'},cache:'no-store'});if(r.ok)cur=await r.json();}catch(e){}
+  if(!cur)cur=DB.raw?JSON.parse(JSON.stringify(DB.raw)):{};
+  cur.gz=vals(cur.gz);cur.md=vals(cur.md);cur.mp=vals(cur.mp);
+  mutator(cur);
+  try{const p=await fetch(DB_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(cur)});
+    if(p.ok){DB.raw=cur;loadData(cur);return {ok:true};}
+    let t='';try{t=(await p.json()).error||'';}catch(e){}return {ok:false,error:t||('HTTP '+p.status)};}
+  catch(e){return {ok:false,error:String(e)};}
+}
+
+/* ====== 計算 ====== */
+function calcMonth(month,over){
+  const c=DB.cfg,mp={...monthParam(month),...(over||{})};
+  const rows=DB.md.filter(x=>x.m===String(month));
+  const ins=rows.filter(x=>x.d==='in'),outs=rows.filter(x=>x.d==='out');
+  const inBy={},outFee={},outPay={};RMS.forEach(rm=>{inBy[rm]=0;outFee[rm]=0;outPay[rm]=0;});
+  ins.forEach(x=>{inBy[x.rm]=(inBy[x.rm]||0)+x.f;});
+  outs.forEach(x=>{outFee[x.rm]=(outFee[x.rm]||0)+x.f;outPay[x.rm]=(outPay[x.rm]||0)+x.f*rateOf(x);});
+  const K=ins.reduce((s,x)=>s+x.f,0);
+  const d=dutyBase(),duty=d+mp.def,total=mp.a+K,e=total-duty,rate=bracket(e);
+  const base=Math.max(0,e*rate)*(1-mp.disc)*(1-c.tax);
+  // 算法 a：稅後總獎金按凱銀介紹占比歸屬，再 55 分
+  const kShare=total>0?K/total:0,attr=base*kShare,poolA=attr*c.share;
+  const A={},B={};Object.keys(inBy).forEach(rm=>{A[rm]=K>0?poolA*inBy[rm]/K:0;B[rm]=inBy[rm]*(1-c.tax)*c.share;});
+  // 算法 b：介紹手收直接扣稅對半
+  const poolB=K*(1-c.tax)*c.share;
+  const use=c.method==='B'?B:A,pool=c.method==='B'?poolB:poolA;
+  const outTotal=Object.values(outPay).reduce((s,v)=>s+v,0),outFeeTotal=Object.values(outFee).reduce((s,v)=>s+v,0);
+  const netA=base-poolA+outTotal,netB=base-poolB+outTotal,net=base-pool+outTotal;
+  return {month:String(month),mp,ins,outs,inBy,outFee,outPay,K,d,duty,total,e,rate,base,kShare,attr,poolA,poolB,A,B,use,pool,outTotal,outFeeTotal,netA,netB,net,method:c.method};
+}
+function rmsOf(R){return [...new Set(RMS.concat(Object.keys(R.inBy),Object.keys(R.outPay)))].filter(rm=>rm&&(RMS.includes(rm)||R.inBy[rm]||R.outPay[rm]));}
+
+/* ====== 試算 ====== */
+function readCalc(){return {a:parseFloat($('c_a').value)||0,disc:parseFloat($('c_disc').value)||0,def:parseFloat($('c_def').value)||0};}
+function renderCalc(){
+  const month=$('c_month').value;if(!month)return;
+  const c=DB.cfg,R=calcMonth(month,readCalc()),sh=pct(c.share),rl=rmsOf(R);
+  // 本月手收
+  let h=`<div class="rline"><span class="k"><span class="tag self">a</span>${esc(FA)}自己</span><span class="v">${fmt(R.mp.a)}</span></div>`;
+  rl.forEach(rm=>{h+=`<div class="rline"><span class="k"><span class="tag in">凱銀介紹</span>${esc(rm)}（當月合計）</span><span class="v">${fmt(R.inBy[rm]||0)}</span></div>`;});
+  rl.forEach(rm=>{h+=`<div class="rline"><span class="k"><span class="tag out">介紹給凱銀</span>${esc(rm)}（手續費收入）</span><span class="v">${fmt(R.outFee[rm]||0)}</span></div>`;});
+  $('o_fees').innerHTML=h;
+  // 總獎金
+  $('o_d').textContent=fmt(R.d);$('o_duty').textContent=fmt(R.duty);$('o_total').textContent=fmt(R.total);
+  $('o_e').textContent=fmt(R.e);$('o_rate').textContent=pct(R.rate);$('o_aftertax').textContent=fmt(R.base);
+  // 55 分
+  document.querySelectorAll('#method_seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===c.method));
+  const onA=c.method==='A'?' class="num on"':' class="num"',onB=c.method==='B'?' class="num on"':' class="num"';
+  let ib='';
+  rl.forEach(rm=>{ib+=`<tr><td>${esc(rm)}</td><td class="num">${fmt(R.inBy[rm]||0)}</td><td${onA}>${fmt(R.A[rm]||0)}</td><td${onB}>${fmt(R.B[rm]||0)}</td></tr>`;});
+  ib+=`<tr class="tot"><td>凱銀合計</td><td class="num">${fmt(R.K)}</td><td class="num">${fmt(R.poolA)}</td><td class="num">${fmt(R.poolB)}</td></tr>`;
+  ib+=`<tr><td>${esc(FA)}淨得<span class="note">（參考）</span></td><td class="num">—</td><td class="num">${fmt(R.netA)}</td><td class="num">${fmt(R.netB)}</td></tr>`;
+  $('in_body').innerHTML=ib;
+  $('f_in').innerHTML=R.K>0?[
+    `<b>算法 a</b>　凱銀介紹占比 ${fmt(R.K)} ÷ ${fmt(R.total)} ＝ ${pct(R.kShare)}`,
+    `　${fmt(R.base)} × ${pct(R.kShare)} ＝ ${fmt(R.attr)}　× ${sh} ＝ <b>${fmt(R.poolA)}</b>`,
+    `<b>算法 b</b>　${fmt(R.K)} × (1−稅 ${pct(c.tax)}) × ${sh} ＝ <b>${fmt(R.poolB)}</b>`].join('<br>'):'本月沒有凱銀介紹的手收。';
+  // 介紹給凱銀
+  let ob='';rl.forEach(rm=>{ob+=`<tr><td>${esc(rm)}</td><td class="num">${fmt(R.outFee[rm]||0)}</td><td class="num">${fmt(R.outPay[rm]||0)}</td></tr>`;});
+  ob+=`<tr class="tot"><td>合計</td><td class="num">${fmt(R.outFeeTotal)}</td><td class="num">${fmt(R.outTotal)}</td></tr>`;
+  $('out_body').innerHTML=ob;$('def_rate_lbl').textContent=pct(c.defRate);
+  // 撥付
+  let s='',n=0;
+  rl.forEach(rm=>{if((R.inBy[rm]||0)>0)s+=`<div class="row"><span>${['①','②','③','④','⑤'][n++]||'・'} ${esc(FA)} 付 ${esc(rm)}</span><b>${fmt(R.use[rm]||0)}</b></div>`;});
+  rl.forEach(rm=>{if((R.outPay[rm]||0)>0.5)s+=`<div class="row in"><span>${['①','②','③','④','⑤'][n++]||'・'} 凱銀付 ${esc(FA)}（${esc(rm)} 案件）</span><b>${fmt(R.outPay[rm])}</b></div>`;});
+  s+=`<div class="row net"><span>${esc(FA)} 淨得（稅後總獎金 − 付 RM ＋ 凱銀付）</span><b>${fmt(R.net)}</b></div>`;
+  $('settle').innerHTML=s;
+  const adv=$('advice');adv.style.display='block';
+  if(c.method==='A'&&R.K>0&&R.base<=0){adv.className='msg err';adv.textContent='算法 a：'+FA+'本月總手收未超過責任額，稅後總獎金為 0，凱銀 RM 也分不到。可補上自己手收 a，或改用算法 b。';}
+  else if(R.net<0){adv.className='msg err';adv.textContent='注意：'+FA+'本月淨得為負數（付給凱銀 RM 的比稅後總獎金還多）。';}
+  else{adv.className='msg ok';adv.textContent='目前採用：'+methodLab(c.method)+'。切換上方按鈕會同步存回雲端，月報一起重算。';}
+  window.__last=R;
+}
+function onMonthChange(){const mp=monthParam($('c_month').value);$('c_a').value=mp.a||0;$('c_disc').value=mp.disc;$('c_def').value=mp.def||0;renderCalc();}
+async function doSaveMonth(){
+  const month=$('c_month').value,v=readCalc();showMsg('c_msg','','儲存中…');
+  const res=await writeDB(d=>{const e=d.mp.find(p=>String(p.m)===String(month));if(e){e.a=v.a;e.disc=v.disc;e.def=v.def;}else d.mp.push({m:String(month),a:v.a,disc:v.disc,def:v.def});});
+  if(res.ok){showMsg('c_msg','ok','✅ 已儲存 '+month+' 參數（a／折扣／遞延）');renderAll();}else showMsg('c_msg','err','✗ 儲存失敗：'+res.error);
+}
+async function setMethod(mm){
+  if(DB.cfg.method===mm)return;DB.cfg.method=mm;renderCalc();renderReport();
+  const res=await writeDB(d=>{d.cfg={...DEF_CFG,...(d.cfg||{}),method:mm};});
+  $('status').textContent=res.ok?'✅ 已切換為'+methodLab(mm):'⚠️ 切換未存到雲端：'+res.error;
+}
+function renderSet(){
+  const c=DB.cfg;$('s_salary').value=c.salary;$('s_months').value=c.months;$('s_mult').value=c.mult;
+  $('s_duty').value=(c.duty!=null&&c.duty!=='')?c.duty:'';$('s_duty_hint').textContent='（公式值 '+fmt(dutyCalc())+'）';
+  $('s_share').value=+(c.share*100).toFixed(2);$('s_tax').value=+(c.tax*100).toFixed(2);$('s_rate').value=+(c.defRate*100).toFixed(2);$('s_disc').value=c.disc;
+}
+async function doSaveSet(){
+  showMsg('s_msg','','儲存中…');const dv=$('s_duty').value.trim();
+  const patch={salary:parseFloat($('s_salary').value)||0,months:parseFloat($('s_months').value)||0,mult:parseFloat($('s_mult').value)||0,duty:dv===''?null:(parseFloat(dv)||0),
+    share:(parseFloat($('s_share').value)||0)/100,tax:(parseFloat($('s_tax').value)||0)/100,defRate:(parseFloat($('s_rate').value)||0)/100,disc:parseFloat($('s_disc').value)||0};
+  const res=await writeDB(d=>{d.cfg={...DEF_CFG,...(d.cfg||{}),...patch};});
+  if(res.ok){showMsg('s_msg','ok','✅ 設定已儲存，試算與月報已重算');renderAll();}else showMsg('s_msg','err','✗ 儲存失敗：'+res.error);
+}
+
+/* ====== 新增手收 ====== */
+function custLabel(c){return c.n+'（'+DIR_LAB[c.d]+'·'+c.rm+'）';}
+function renderAddForm(){
+  const opts=[{v:'',t:'— 請選擇客戶 —'},{v:SELF_OPT,t:FA+'（累加到自己手收 a）'}].concat(DB.gz.map(c=>({v:c.n,t:custLabel(c)})));
+  const prev=$('a_cust').value;fillSelect($('a_cust'),opts,opts.some(o=>o.v===prev)?prev:'');
+  if(!$('a_month').value)$('a_month').value=curYM();
+  fillSelect($('nc_dir'),[{v:'in',t:DIR_FULL.in},{v:'out',t:DIR_FULL.out}],$('nc_dir').value||'in');
+  fillSelect($('nc_rm'),RMS,RMS.includes($('nc_rm').value)?$('nc_rm').value:RMS[0]);
+  onCustChange();
+}
+function onCustChange(){
+  const v=$('a_cust').value,el=$('a_attr');const c=DB.gz.find(x=>x.n===v);const out=!!(c&&c.d==='out');
+  $('a_out_box').style.display=out?'grid':'none';$('a_fee_lbl').textContent=out?'手續費收入（元）':'手收（元）';
+  if(out&&$('a_rate').value==='')$('a_rate').value=+(DB.cfg.defRate*100).toFixed(2);
+  if(!v){el.textContent='';el.className='note';return;}
+  if(v===SELF_OPT){el.className='attr self';el.textContent='➕ 累加到 '+FA+' 的「自己手收 a」（直接加進當月 a，不記入客戶明細）';return;}
+  el.className='attr '+(c?c.d:'');
+  el.textContent=c?(c.d==='in'?('→ 凱銀介紹（'+c.rm+'）：算進'+FA+'手收，'+c.rm+' 分稅後 '+pct(DB.cfg.share)):('→ '+FA+'介紹給凱銀（'+c.rm+'）：凱銀依手續費收入 × 比例付'+FA)):'';
+}
+async function doAdd(){
+  const v=$('a_cust').value,month=$('a_month').value.trim(),f=parseFloat($('a_fee').value)||0;
+  if(!v){showMsg('a_msg','err','請先選擇客戶（或「自己手收 a」）');return;}
+  if(!/^\d{6}$/.test(month)){showMsg('a_msg','err','月份請填 6 碼，如 202612');return;}
+  if(!f){showMsg('a_msg','err','請填金額');return;}
+  if(v===SELF_OPT){
+    showMsg('a_msg','','累加中…');
+    const res=await writeDB(d=>{const e=d.mp.find(p=>String(p.m)===month);if(e)e.a=(Number(e.a)||0)+f;else d.mp.push({m:month,a:f,disc:DB.cfg.disc,def:0});});
+    if(res.ok){showMsg('a_msg','ok','✅ 已累加到 '+FA+' 自己手收 a：'+month+' ＋'+fmt(f)+'（目前 a＝'+fmt(monthParam(month).a)+'）');$('a_fee').value='';$('a_cust').value='';renderAll();}
+    else showMsg('a_msg','err','✗ 累加失敗：'+res.error);
+    return;
+  }
+  const c=DB.gz.find(x=>x.n===v);if(!c){showMsg('a_msg','err','找不到此客戶，請先在下方新增');return;}
+  const rec={id:newId(),n:c.n,m:month,f,d:c.d,rm:c.rm,note:''};
+  if(c.d==='out'){const ri=$('a_rate').value.trim();rec.r=ri===''?DB.cfg.defRate:(parseFloat(ri)||0)/100;rec.note=$('a_note').value.trim();}
+  showMsg('a_msg','','寫入中…');
+  const res=await writeDB(d=>{d.md.push(rec);});
+  if(res.ok){showMsg('a_msg','ok','✅ 已寫入明細：'+c.n+' '+month+' '+fmt(f)+(c.d==='out'?('（'+pct(rec.r)+' → 凱銀付 '+fmt(f*rec.r)+'）'):('（凱銀介紹·'+c.rm+'）')));
+    $('a_fee').value='';$('a_rate').value='';$('a_note').value='';$('a_cust').value='';renderAll();}
+  else showMsg('a_msg','err','✗ 寫入失敗：'+res.error);
+}
+async function doAddCust(){
+  const n=$('nc_name').value.trim(),d=$('nc_dir').value,rm=$('nc_rm').value;
+  if(!n){showMsg('nc_msg','err','請填客戶姓名');return;}
+  if(DB.gz.find(x=>x.n===n)){showMsg('nc_msg','err','此客戶已存在');return;}
+  showMsg('nc_msg','','新增中…');
+  const res=await writeDB(db=>{db.gz.push({n,d,rm});});
+  if(res.ok){showMsg('nc_msg','ok','✅ 已新增客戶：'+n+'（'+DIR_LAB[d]+'·'+rm+'），可在上方選它');$('nc_name').value='';renderAll();}
+  else showMsg('nc_msg','err','✗ 新增失敗：'+res.error);
+}
+/* 自己手收 a 清單 */
+function renderSelfA(){
+  const list=DB.mp.filter(p=>p.a>0).sort((x,y)=>y.m.localeCompare(x.m));
+  $('selfa_count').textContent=list.length+' 筆';
+  $('selfa_body').innerHTML=list.length?list.map(p=>`<tr><td style="padding:4px 6px"><button type="button" class="ebtn sa-btn" data-m="${p.m}">✎</button></td><td>${p.m}</td><td class="num">${fmt(p.a)}</td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--ink-soft)">目前沒有自己手收 a 紀錄</td></tr>';
+  document.querySelectorAll('.sa-btn').forEach(b=>b.onclick=()=>openSelfA(b.dataset.m));
+}
+let saM=null;
+function openSelfA(m){saM=m;$('sa_head').textContent=FA+'　月份：'+m;$('sa_val').value=monthParam(m).a;$('sa_msg').style.display='none';$('sa_del').dataset.arm='0';$('sa_del').textContent='🗑 刪除此筆';const p=$('sa_edit');p.style.display='block';p.scrollIntoView({behavior:'smooth',block:'center'});}
+function closeSelfA(){saM=null;$('sa_edit').style.display='none';}
+async function saveSelfA(){
+  if(!saM)return;const v=parseFloat($('sa_val').value)||0;if(v<=0){showMsg('sa_msg','err','金額需大於 0（要移除請按刪除）');return;}
+  const m=saM;showMsg('sa_msg','','儲存中…');
+  const res=await writeDB(d=>{const e=d.mp.find(p=>String(p.m)===m);if(e)e.a=v;else d.mp.push({m,a:v,disc:DB.cfg.disc,def:0});});
+  if(res.ok){closeSelfA();renderAll();$('status').textContent='✅ 已更新 '+m+' 自己手收 a＝'+fmt(v);}else showMsg('sa_msg','err','✗ 儲存失敗：'+res.error);
+}
+function delSelfA(){armBtn($('sa_del'),'🗑 刪除此筆',async()=>{const m=saM;showMsg('sa_msg','','刪除中…');
+  const res=await writeDB(d=>{const e=d.mp.find(p=>String(p.m)===m);if(e)e.a=0;});
+  if(res.ok){closeSelfA();renderAll();$('status').textContent='✅ 已刪除（歸零）'+m+' 自己手收 a';}else showMsg('sa_msg','err','✗ 刪除失敗：'+res.error);});}
+
+/* ====== 客戶 ====== */
+function renderCustomers(){
+  $('cust_count').textContent=DB.gz.length+' 位';
+  const rows=DB.gz.map(c=>({c,sum:DB.md.filter(m=>m.n===c.n).reduce((s,m)=>s+m.f,0)}));
+  const tot={in:0,out:0};rows.forEach(r=>tot[r.c.d]+=r.sum);
+  const tb=$('cust_body');
+  if(!rows.length){tb.innerHTML='<tr><td colspan="5" style="color:var(--ink-soft)">尚無客戶，請到「新增手收」最下方新增</td></tr>';return;}
+  let h='';
+  ['in','out'].forEach(d=>{const g=rows.filter(r=>r.c.d===d).sort((x,y)=>y.sum-x.sum);if(!g.length)return;
+    h+=`<tr class="grp"><td colspan="5"><span class="tag ${d}">${esc(DIR_FULL[d])}</span>　<span style="font-weight:400;color:var(--ink-soft)">${g.length} 位・${d==='in'?'手收':'手續費收入'} ${fmt(tot[d])}</span></td></tr>`;
+    g.forEach(({c,sum})=>{h+=`<tr><td style="padding:4px 6px"><button type="button" class="ebtn ce-btn" data-n="${esc(c.n)}">✎</button></td><td>${esc(c.n)}</td><td>${esc(c.rm)}</td><td class="num">${fmt(sum)}</td><td class="num">${tot[d]?(sum/tot[d]*100).toFixed(1)+'%':'—'}</td></tr>`;});});
+  tb.innerHTML=h;
+  tb.querySelectorAll('.ce-btn').forEach(b=>b.onclick=()=>openCust(b.dataset.n));
+}
+let ceN=null;
+function openCust(n){const c=DB.gz.find(x=>x.n===n);if(!c)return;ceN=n;$('ce_name').value=c.n;
+  fillSelect($('ce_dir'),[{v:'in',t:DIR_FULL.in},{v:'out',t:DIR_FULL.out}],c.d);fillSelect($('ce_rm'),[...new Set(RMS.concat([c.rm]))],c.rm);
+  $('ce_msg').style.display='none';const p=$('ce_edit');p.style.display='block';p.scrollIntoView({behavior:'smooth',block:'center'});}
+function closeCust(){ceN=null;$('ce_edit').style.display='none';}
+async function saveCust(){
+  if(ceN==null)return;const old=ceN,n=$('ce_name').value.trim(),d=$('ce_dir').value,rm=$('ce_rm').value;
+  if(!n){showMsg('ce_msg','err','請填客戶姓名');return;}
+  if(n!==old&&DB.gz.find(x=>x.n===n)){showMsg('ce_msg','err','已有同名客戶');return;}
+  showMsg('ce_msg','','儲存中…');
+  const res=await writeDB(db=>{const i=db.gz.findIndex(x=>x.n===old);if(i>=0)db.gz[i]={n,d,rm};if(n!==old)db.md.forEach(x=>{if(x.n===old)x.n=n;});});
+  if(res.ok){closeCust();renderAll();$('status').textContent='✅ 已更新客戶：'+n;}else showMsg('ce_msg','err','✗ 儲存失敗：'+res.error);
+}
+
+/* ====== 明細 ====== */
+function renderDetail(){
+  $('detail_count').textContent=DB.md.length+' 筆';
+  const ms=['（全部）'].concat(allMonths().slice().reverse());const pm=$('d_month').value;fillSelect($('d_month'),ms,ms.includes(pm)?pm:'（全部）');
+  const rs=['（全部）'].concat(RMS);const pr=$('d_rm').value;fillSelect($('d_rm'),rs,rs.includes(pr)?pr:'（全部）');
+  const fm=$('d_month').value,fr=$('d_rm').value;
+  const rows=DB.md.filter(x=>(fm==='（全部）'||x.m===fm)&&(fr==='（全部）'||x.rm===fr));
+  const tb=$('detail_body');
+  if(!rows.length){tb.innerHTML='<tr><td colspan="6" style="color:var(--ink-soft)">沒有符合的明細</td></tr>';return;}
+  let h='';
+  [...new Set(rows.map(x=>x.m))].sort().reverse().forEach(mo=>{['in','out'].forEach(d=>{
+    const g=rows.filter(x=>x.m===mo&&x.d===d);if(!g.length)return;const sum=g.reduce((s,x)=>s+x.f,0);
+    h+=`<tr class="grp"><td colspan="6">📅 ${mo}　<span class="tag ${d}">${esc(DIR_FULL[d])}</span>　<span style="font-weight:400;color:var(--ink-soft)">${g.length} 筆・${fmt(sum)}</span></td></tr>`;
+    g.slice().reverse().forEach(x=>{h+=`<tr><td style="padding:4px 6px"><button type="button" class="ebtn d-btn" data-id="${esc(x.id)}">✎</button></td><td>${esc(x.n)}</td><td>${esc(x.rm)}</td><td class="num">${fmt(x.f)}</td><td class="num">${x.d==='out'?pct(rateOf(x)):'—'}</td><td class="notecell">${esc(x.note)}</td></tr>`;});
+  });});
+  tb.innerHTML=h;tb.querySelectorAll('.d-btn').forEach(b=>b.onclick=()=>openEdit(b.dataset.id));
+}
+let editId=null;
+function syncEditDir(){const out=$('e_dir').value==='out';$('e_rate_box').style.visibility=out?'visible':'hidden';$('e_fee_lbl').textContent=out?'手續費收入':'手收';}
+function openEdit(id){
+  const x=DB.md.find(r=>r.id===id);if(!x)return;editId=id;
+  fillSelect($('e_dir'),[{v:'in',t:DIR_FULL.in},{v:'out',t:DIR_FULL.out}],x.d);fillSelect($('e_rm'),[...new Set(RMS.concat([x.rm]))],x.rm);
+  $('e_cust').value=x.n;$('e_month').value=x.m;$('e_fee').value=x.f;$('e_rate').value=+(rateOf(x)*100).toFixed(2);$('e_note').value=x.note;
+  syncEditDir();$('e_del').dataset.arm='0';$('e_del').textContent='🗑 刪除此筆';$('e_msg').style.display='none';
+  const p=$('d_edit');p.style.display='block';p.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function closeEdit(){editId=null;$('d_edit').style.display='none';}
+async function saveEdit(){
+  if(!editId)return;const id=editId;
+  const d=$('e_dir').value,rm=$('e_rm').value,n=$('e_cust').value.trim(),m=$('e_month').value.trim(),f=parseFloat($('e_fee').value)||0,r=(parseFloat($('e_rate').value)||0)/100,note=$('e_note').value.trim();
+  if(!n||!/^\d{6}$/.test(m)||!f){showMsg('e_msg','err','請填客戶、6 碼月份與金額');return;}
+  showMsg('e_msg','','儲存中…');
+  const res=await writeDB(db=>{const i=db.md.findIndex(x=>x.id===id);if(i>=0){const rec={id,n,m,f,d,rm,note};if(d==='out')rec.r=r;db.md[i]=rec;}});
+  if(res.ok){closeEdit();renderAll();$('status').textContent='✅ 已更新：'+n+' '+m+' '+fmt(f);}else showMsg('e_msg','err','✗ 儲存失敗：'+res.error);
+}
+function delEdit(){armBtn($('e_del'),'🗑 刪除此筆',async()=>{const id=editId;showMsg('e_msg','','刪除中…');
+  const res=await writeDB(db=>{db.md=db.md.filter(x=>x.id!==id);});
+  if(res.ok){closeEdit();renderAll();$('status').textContent='✅ 已刪除一筆明細';}else showMsg('e_msg','err','✗ 刪除失敗：'+res.error);});}
+
+/* ====== 月報 ====== */
+function renderReport(){
+  $('report_head').innerHTML='<tr><th>月份</th><th class="num">a</th><th class="num">凱銀介紹</th><th class="num">稅後獎金</th>'+RMS.map(rm=>`<th class="num">付 ${esc(rm)}</th>`).join('')+'<th class="num">凱銀付</th><th class="num">淨得</th></tr>';
+  const ms=allMonths().slice().reverse(),cols=RMS.length+6;
+  if(!ms.length){$('report_body').innerHTML=`<tr><td colspan="${cols}" style="color:var(--ink-soft)">尚無資料</td></tr>`;return;}
+  const T={a:0,K:0,base:0,out:0,net:0};RMS.forEach(rm=>T[rm]=0);let h='';
+  ms.forEach(mo=>{const R=calcMonth(mo);T.a+=R.mp.a;T.K+=R.K;T.base+=R.base;T.out+=R.outTotal;T.net+=R.net;RMS.forEach(rm=>T[rm]+=R.use[rm]||0);
+    h+=`<tr><td>${mo}</td><td class="num">${fmt(R.mp.a)}</td><td class="num">${fmt(R.K)}</td><td class="num">${fmt(R.base)}</td>${RMS.map(rm=>`<td class="num">${fmt(R.use[rm]||0)}</td>`).join('')}<td class="num">${fmt(R.outTotal)}</td><td class="num">${fmt(R.net)}</td></tr>`;});
+  h+=`<tr class="tot"><td>累計</td><td class="num">${fmt(T.a)}</td><td class="num">${fmt(T.K)}</td><td class="num">${fmt(T.base)}</td>${RMS.map(rm=>`<td class="num">${fmt(T[rm])}</td>`).join('')}<td class="num">${fmt(T.out)}</td><td class="num">${fmt(T.net)}</td></tr>`;
+  $('report_body').innerHTML=h;
+}
+
+function renderAll(){
+  const ms=[...new Set(allMonths().concat([curYM()]))].sort().reverse();const pm=$('c_month').value;
+  fillSelect($('c_month'),ms,ms.includes(pm)?pm:curYM());
+  renderSet();renderAddForm();renderSelfA();renderCustomers();renderDetail();renderReport();onMonthChange();
+}
+
+/* ====== 傳送訊息 ====== */
+function methodLab(m){return m==='A'?'算法 a（套用獎金公式）':'算法 b（手收直接扣稅對半）';}
+function wantDetail(){return $('send_detail').checked;}
+function detailLines(R){
+  const out=[];
+  [['in',R.ins],['out',R.outs]].forEach(([d,g])=>{if(!g.length)return;out.push(`〔明細｜${DIR_FULL[d]}〕`);
+    g.forEach(x=>out.push(`　${x.n}（${x.rm}）　${fmt(x.f)}`+(d==='out'?`　×${pct(rateOf(x))}`:'')+(x.note?`　${x.note}`:'')));});
+  return out;
+}
+function payLines(R,use,pre){
+  const L=[];let n=0;const no=['①','②','③','④','⑤'];
+  RMS.forEach(rm=>{if((R.inBy[rm]||0)>0)L.push(`${pre}${no[n++]||'・'} ${FA} 付 ${rm}　${fmt(use[rm]||0)}`);});
+  RMS.forEach(rm=>{if((R.outPay[rm]||0)>0.5)L.push(`${pre}${no[n++]||'・'} 凱銀付 ${FA}（${rm} 案件）　${fmt(R.outPay[rm])}`);});
+  if(!L.length)L.push(pre+'本月無應付款項');
+  return L;
+}
+function buildMsg(withCalc){
+  const R=window.__last;if(!R)return '';const c=DB.cfg,sh=pct(c.share);
+  const L=[`📊 凱銀合作分潤${withCalc?'（含算式）':''}｜${TEAM.team}`,`${R.month}　${FA} × ${RMS.join('・')}`,'────────────'];
+  if(withCalc){
+    L.push('〔手收〕',`　${FA}自己 a　${fmt(R.mp.a)}`);
+    RMS.forEach(rm=>{if(R.inBy[rm])L.push(`　凱銀介紹·${rm}　${fmt(R.inBy[rm])}`);});
+    L.push(`　總手收　${fmt(R.total)}`,'');
+    if(c.method==='A'){
+      L.push('〔計算〕',`　責任額　${fmt(R.d)}${R.mp.def?` ＋ 遞延 ${fmt(R.mp.def)} ＝ ${fmt(R.duty)}`:''}`,
+        `　淨業績 ＝ ${fmt(R.total)} − ${fmt(R.duty)} ＝ ${fmt(R.e)}`,`　落點比例　${pct(R.rate)}`,
+        `　稅後總獎金 ＝ 淨業績 × ${pct(R.rate)}${R.mp.disc?` × (1−折扣${pct(R.mp.disc)})`:''} × (1−稅${pct(c.tax)})`,`　　＝ ${fmt(R.base)}`,'');
+    }
+  }
+  L.push(`〔凱銀介紹 · 稅後 55 分〕${methodLab(c.method)}`);
+  if(R.K>0){
+    RMS.forEach(rm=>{if(R.inBy[rm])L.push(`　${rm}　手收 ${fmt(R.inBy[rm])} → 分得 ${fmt(R.use[rm])}`);});
+    if(withCalc){
+      if(c.method==='A')L.push(`　凱銀介紹占比 ${fmt(R.K)} ÷ ${fmt(R.total)} ＝ ${pct(R.kShare)}`,`　${fmt(R.base)} × ${pct(R.kShare)} × ${sh} ＝ ${fmt(R.poolA)}（依 RM 介紹手收比例分）`);
+      else L.push(`　${fmt(R.K)} × (1−稅${pct(c.tax)}) × ${sh} ＝ ${fmt(R.poolB)}`);
+    }
+  }else L.push('　（本月無）');
+  L.push('',`〔${FA}介紹給凱銀 · 手續費收入 × 比例〕`);
+  if(R.outs.length){
+    RMS.forEach(rm=>{if(R.outFee[rm])L.push(`　${rm}　收入 ${fmt(R.outFee[rm])} → 凱銀付 ${fmt(R.outPay[rm])}`);});
+    if(withCalc)R.outs.forEach(x=>L.push(`　・${x.n}　${fmt(x.f)} × ${pct(rateOf(x))} ＝ ${fmt(x.f*rateOf(x))}`));
+  }else L.push('　（本月無）');
+  L.push('','〔撥付〕');payLines(R,R.use,'　').forEach(x=>L.push(x));
+  if(withCalc)L.push(`　${FA}淨得　${fmt(R.net)}`);
+  if(wantDetail()){const dl=detailLines(R);if(dl.length){L.push('');dl.forEach(x=>L.push(x));}}
+  return L.join('\n');
+}
+function buildCompare(){
+  const R=window.__last;if(!R)return '';const c=DB.cfg;
+  const L=[`📊 凱銀合作分潤 · 算法 a／b 比較｜${TEAM.team}`,`${R.month}　${FA} × ${RMS.join('・')}`,`凱銀介紹手收 ${fmt(R.K)}／${FA}稅後總獎金 ${fmt(R.base)}`,'────────────'];
+  [['A',R.A,R.poolA,R.netA],['B',R.B,R.poolB,R.netB]].forEach(([m,use,pool,net])=>{
+    L.push(`${c.method===m?'★ ':''}${methodLab(m)}`);
+    RMS.forEach(rm=>{if(R.inBy[rm])L.push(`　付 ${rm}　${fmt(use[rm])}`);});
+    L.push(`　凱銀合計 ${fmt(pool)}／${FA}淨得 ${fmt(net)}`,'');
+  });
+  if(R.outTotal>0)L.push(`凱銀付${FA}（兩種算法相同）　${fmt(R.outTotal)}`,'');
+  L.push('★＝目前採用');
+  return L.join('\n');
+}
+let inClient=false;
+function showMsgModal(msg){$('mm_text').value=msg;$('msgModal').style.display='flex';try{navigator.clipboard&&navigator.clipboard.writeText(msg).then(()=>{$('status').textContent='📋 已自動複製';}).catch(()=>{});}catch(e){}}
+function hideMsgModal(){$('msgModal').style.display='none';}
+function mmCopy(){const t=$('mm_text');t.focus();t.select();try{t.setSelectionRange(0,t.value.length);}catch(e){}
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  const done=()=>{$('mm_copy').textContent='✅ 已複製';setTimeout(()=>{$('mm_copy').textContent='複製全部';},1500);};
+  if(ok)done();try{navigator.clipboard&&navigator.clipboard.writeText(t.value).then(done).catch(()=>{});}catch(e){}}
+async function sendResult(msg){
+  if(!msg){$('status').textContent='請先選擇月份';return;}
+  if(typeof liff!=='undefined'&&inClient){
+    const payload=[{type:'text',text:msg}];let canShare=false;
+    try{canShare=!!(liff.isApiAvailable&&liff.isApiAvailable('shareTargetPicker'));}catch(e){}
+    try{if(canShare){await liff.shareTargetPicker(payload);$('status').textContent='✅ 已開啟分享到聊天室';return;}
+      await liff.sendMessages(payload);$('status').textContent='✅ 已傳送到聊天室';return;}catch(e){showMsgModal(msg);return;}
+  }
+  showMsgModal(msg);
+}
+
+/* ====== 分頁與事件 ====== */
+function buildTabs(){
+  [['試算','p-calc'],['新增手收','p-add'],['客戶','p-cust'],['明細','p-detail'],['月報','p-report']].forEach(([label,pid],i)=>{
+    const d=document.createElement('div');d.className='tab'+(i===0?' active':'');d.textContent=label;
+    d.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));d.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(pid).classList.add('active');window.scrollTo(0,0);};
+    $('tabbar').appendChild(d);});
+}
+$('c_month').addEventListener('change',onMonthChange);
+['c_a','c_disc','c_def'].forEach(id=>$(id).addEventListener('input',renderCalc));
+$('c_save').addEventListener('click',doSaveMonth);
+$('set_toggle').addEventListener('click',()=>{const b=$('set_body'),open=b.style.display==='none';b.style.display=open?'block':'none';$('set_arrow').textContent=open?'▾':'▸';});
+$('s_save').addEventListener('click',doSaveSet);
+document.querySelectorAll('#method_seg button').forEach(b=>b.addEventListener('click',()=>setMethod(b.dataset.m)));
+$('a_cust').addEventListener('change',()=>{$('a_rate').value='';onCustChange();});
+$('a_submit').addEventListener('click',doAdd);
+$('nc_submit').addEventListener('click',doAddCust);
+$('sa_save').addEventListener('click',saveSelfA);$('sa_cancel').addEventListener('click',closeSelfA);$('sa_del').addEventListener('click',delSelfA);
+$('ce_save').addEventListener('click',saveCust);$('ce_cancel').addEventListener('click',closeCust);
+$('d_month').addEventListener('change',()=>{closeEdit();renderDetail();});$('d_rm').addEventListener('change',()=>{closeEdit();renderDetail();});
+$('e_dir').addEventListener('change',syncEditDir);$('e_save').addEventListener('click',saveEdit);$('e_cancel').addEventListener('click',closeEdit);$('e_del').addEventListener('click',delEdit);
+$('sendBtnPlain').addEventListener('click',()=>sendResult(buildMsg(false)));
+$('sendBtnCalc').addEventListener('click',()=>sendResult(buildMsg(true)));
+$('sendBtnCompare').addEventListener('click',()=>sendResult(buildCompare()));
+$('mm_copy').addEventListener('click',mmCopy);$('mm_done').addEventListener('click',hideMsgModal);$('mm_close').addEventListener('click',hideMsgModal);
+$('msgModal').addEventListener('click',e=>{if(e.target===$('msgModal'))hideMsgModal();});
+
+/* ====== 啟動 ====== */
+async function init(){
+  $('h_sub').textContent=FA+' × '+RMS.join('・');
+  document.querySelectorAll('.fa').forEach(el=>el.textContent=FA);
+  buildTabs();
+  const st=$('status');st.textContent='載入資料中…';
+  const res=await refresh();
+  if(res.ok){st.textContent='☁️ 已同步雲端資料（多裝置即時同步）';$('foot').textContent=TEAM.team+' 專用｜資料即時存讀雲端，任何裝置新增都會同步。';}
+  else{st.textContent='⚠️ 雲端暫時連不上';$('foot').textContent='目前無法讀取雲端（'+res.error+'），恢復連線後重新整理即可。';}
+  renderAll();
+  if(typeof liff!=='undefined'&&LIFF_ID){try{await liff.init({liffId:LIFF_ID});inClient=liff.isInClient();
+    if(liff.isLoggedIn()){try{const pr=await liff.getProfile();$('avatar').src=pr.pictureUrl||'';$('uname').textContent=pr.displayName||'';$('greet').style.display='inline-flex';}catch(e){}}}catch(e){}}
+}
+init();
+
+</script>
+</body>
+</html>
