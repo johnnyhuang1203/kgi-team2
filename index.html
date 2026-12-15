@@ -115,7 +115,7 @@
         <div class="field"><label>獎勵折扣</label><input type="number" id="c_disc" step="0.01" inputmode="decimal"></div>
         <div class="field"><label>前期遞延</label><input type="number" id="c_def" inputmode="numeric"></div>
       </div>
-      <div class="note">凱銀介紹手收、介紹給凱銀的手續費收入由「明細」當月自動加總；改上面 a／折扣／遞延可即時試算，按下方存回本月。</div>
+      <div class="note">凱銀介紹、介紹給凱銀的手收由「明細」當月自動加總；改上面 a／折扣／遞延可即時試算，按下方存回本月。</div>
       <button class="btn ghost" id="c_save" style="margin-top:10px">儲存本月參數（a／折扣／遞延）</button>
       <div class="msg" id="c_msg" style="display:none"></div>
     </div>
@@ -132,7 +132,7 @@
         <div class="grid3">
           <div class="field"><label>凱銀分得 %</label><input type="number" id="s_share" inputmode="decimal"></div>
           <div class="field"><label>稅率 %</label><input type="number" id="s_tax" inputmode="decimal"></div>
-          <div class="field"><label>手續費預設 %</label><input type="number" id="s_rate" inputmode="decimal" step="0.1"></div>
+          <div class="field"><label>介紹給凱銀 %</label><input type="number" id="s_rate" inputmode="decimal" step="0.1"></div>
         </div>
         <div class="field"><label>新月份預設獎勵折扣 <span class="hint">如 0.1</span></label><input type="number" id="s_disc" step="0.01" inputmode="decimal"></div>
         <button class="btn ghost" id="s_save">儲存設定</button>
@@ -149,7 +149,7 @@
       <h2><span class="dot"></span>本月總獎金</h2>
       <div class="rline"><span class="k">責任額 d</span><span class="v" id="o_d"></span></div>
       <div class="rline"><span class="k">應扣總額</span><span class="v" id="o_duty"></span></div>
-      <div class="rline"><span class="k">總手收（a ＋ 凱銀介紹）</span><span class="v" id="o_total"></span></div>
+      <div class="rline"><span class="k">總手收（a ＋ 凱銀介紹 ＋ 介紹給凱銀）</span><span class="v" id="o_total"></span></div>
       <div class="rline"><span class="k">淨收入 e</span><span class="v" id="o_e"></span></div>
       <div class="rline"><span class="k">落點式比例</span><span class="v"><span class="pill" id="o_rate"></span></span></div>
       <div class="hlbox"><div class="cap">總獎金（稅後）</div><div class="amt" id="o_aftertax"></div></div>
@@ -159,17 +159,18 @@
       <h2><span class="dot"></span>凱銀介紹 · 稅後 55 分</h2>
       <div class="seg" id="method_seg">
         <button type="button" data-m="A">算法 a<small>套用獎金公式</small></button>
-        <button type="button" data-m="B">算法 b<small>手收直接扣稅對半</small></button>
+        <button type="button" data-m="B">算法 b<small>手收直接扣稅</small></button>
       </div>
       <div class="sheet-wrap"><table class="sheet"><thead><tr><th>對象</th><th class="num">介紹手收</th><th class="num">算法 a</th><th class="num">算法 b</th></tr></thead><tbody id="in_body"></tbody></table></div>
-      <div class="note" style="margin-top:6px">凱銀 RM 列＝分得金額（稅後）；橘底為目前採用。算法 a：稅後總獎金 × 凱銀介紹占總手收比例 × 55 分，再依各 RM 介紹手收比例分。算法 b：介紹手收 × (1−稅) × 55 分。</div>
+      <div class="note" style="margin-top:6px">凱銀 RM 分得金額（稅後）；橘底為目前採用。算法 a：稅後總獎金 × 該筆占總手收比例 × 55 分。算法 b：手收 × (1−稅) × 55 分。算法切換同時套用到下方「介紹給凱銀」。</div>
       <div class="formula" id="f_in"></div>
     </div>
 
     <div class="card">
-      <h2><span class="dot"></span><span><span class="fa"></span>介紹給凱銀 · 凱銀付<span class="fa"></span></span></h2>
-      <div class="sheet-wrap"><table class="sheet"><thead><tr><th>凱銀 RM</th><th class="num">手續費收入</th><th class="num">凱銀付<span class="fa"></span></th></tr></thead><tbody id="out_body"></tbody></table></div>
-      <div class="note" style="margin-top:6px">每筆依該筆比例計算（預設 <span id="def_rate_lbl">10%</span>，新增或明細可逐筆改；凱銀限定、RM 沒有實質獎金的商品可改成其他比例或 0）。</div>
+      <h2><span class="dot"></span><span><span class="fa"></span>介紹給凱銀 · 稅後 <span id="def_rate_h">10%</span></span></h2>
+      <div class="sheet-wrap"><table class="sheet"><thead><tr><th>凱銀 RM</th><th class="num">介紹手收</th><th class="num">算法 a</th><th class="num">算法 b</th></tr></thead><tbody id="out_body"></tbody></table></div>
+      <div class="note" style="margin-top:6px">也併入<span class="fa"></span>總手收算級距；凱銀 RM 分稅後 × 該筆比例（預設 <span id="def_rate_lbl">10%</span>，新增或明細可逐筆改；凱銀限定、RM 沒有實質獎金的商品可改成其他比例或 0）。</div>
+      <div class="formula" id="f_out"></div>
     </div>
 
     <div class="card">
@@ -199,7 +200,7 @@
         <div class="field"><label id="a_fee_lbl">手收（元）</label><input type="number" id="a_fee" inputmode="numeric"></div>
       </div>
       <div class="grid2" id="a_out_box" style="display:none">
-        <div class="field"><label>分得比例 % <span class="hint">可手改</span></label><input type="number" id="a_rate" inputmode="decimal" step="0.1"></div>
+        <div class="field"><label>分潤比例 %（稅後） <span class="hint">可手改</span></label><input type="number" id="a_rate" inputmode="decimal" step="0.1"></div>
         <div class="field"><label>產品／備註</label><input type="text" id="a_note"></div>
       </div>
       <button class="btn" id="a_submit">寫入明細</button>
@@ -225,7 +226,7 @@
         <div class="field"><label>來源</label><select id="nc_dir"></select></div>
         <div class="field"><label>凱銀 RM</label><select id="nc_rm"></select></div>
       </div>
-      <div class="note" style="margin-bottom:8px">來源決定這位客戶的手收怎麼算：凱銀介紹→稅後 55 分給該 RM；<span class="fa"></span>介紹給凱銀→凱銀依手續費收入 × 比例付<span class="fa"></span>。</div>
+      <div class="note" style="margin-bottom:8px">兩種來源都併入<span class="fa"></span>總手收算級距：凱銀介紹→該 RM 分稅後 55 分；<span class="fa"></span>介紹給凱銀→該 RM 分稅後 10%（可逐筆改）。</div>
       <button class="btn ghost" id="nc_submit">新增客戶</button>
       <div class="msg" id="nc_msg" style="display:none"></div>
     </div>
@@ -286,7 +287,7 @@
     <div class="card">
       <h2><span class="dot"></span>月報（依目前採用算法，即時計算）</h2>
       <div class="sheet-wrap"><table class="sheet"><thead id="report_head"></thead><tbody id="report_body"></tbody></table></div>
-      <div class="note" style="margin-top:6px">付 RM＝<span class="fa"></span>付凱銀 RM（稅後 55 分）；凱銀付＝凱銀付<span class="fa"></span>；淨得＝稅後總獎金 − 付 RM ＋ 凱銀付（參考）。</div>
+      <div class="note" style="margin-top:6px">付 RM＝<span class="fa"></span>付凱銀 RM（凱銀介紹 55 分＋介紹給凱銀 10%，皆稅後）；淨得＝稅後總獎金 − 付 RM（參考）。</div>
     </div>
   </div>
 
@@ -368,23 +369,28 @@ function calcMonth(month,over){
   const c=DB.cfg,mp={...monthParam(month),...(over||{})};
   const rows=DB.md.filter(x=>x.m===String(month));
   const ins=rows.filter(x=>x.d==='in'),outs=rows.filter(x=>x.d==='out');
-  const inBy={},outFee={},outPay={};RMS.forEach(rm=>{inBy[rm]=0;outFee[rm]=0;outPay[rm]=0;});
+  const z=()=>{const o={};RMS.forEach(rm=>o[rm]=0);return o;};
+  const inBy=z(),outFee=z(),inA=z(),inB=z(),outA=z(),outB=z();
   ins.forEach(x=>{inBy[x.rm]=(inBy[x.rm]||0)+x.f;});
-  outs.forEach(x=>{outFee[x.rm]=(outFee[x.rm]||0)+x.f;outPay[x.rm]=(outPay[x.rm]||0)+x.f*rateOf(x);});
-  const K=ins.reduce((s,x)=>s+x.f,0);
-  const d=dutyBase(),duty=d+mp.def,total=mp.a+K,e=total-duty,rate=bracket(e);
+  outs.forEach(x=>{outFee[x.rm]=(outFee[x.rm]||0)+x.f;});
+  const K=ins.reduce((s,x)=>s+x.f,0),F=outs.reduce((s,x)=>s+x.f,0);
+  // 兩種方向都併入理專總手收，合併計算級距
+  const d=dutyBase(),duty=d+mp.def,total=mp.a+K+F,e=total-duty,rate=bracket(e);
   const base=Math.max(0,e*rate)*(1-mp.disc)*(1-c.tax);
-  // 算法 a：稅後總獎金按凱銀介紹占比歸屬，再 55 分
-  const kShare=total>0?K/total:0,attr=base*kShare,poolA=attr*c.share;
-  const A={},B={};Object.keys(inBy).forEach(rm=>{A[rm]=K>0?poolA*inBy[rm]/K:0;B[rm]=inBy[rm]*(1-c.tax)*c.share;});
-  // 算法 b：介紹手收直接扣稅對半
-  const poolB=K*(1-c.tax)*c.share;
-  const use=c.method==='B'?B:A,pool=c.method==='B'?poolB:poolA;
-  const outTotal=Object.values(outPay).reduce((s,v)=>s+v,0),outFeeTotal=Object.values(outFee).reduce((s,v)=>s+v,0);
-  const netA=base-poolA+outTotal,netB=base-poolB+outTotal,net=base-pool+outTotal;
-  return {month:String(month),mp,ins,outs,inBy,outFee,outPay,K,d,duty,total,e,rate,base,kShare,attr,poolA,poolB,A,B,use,pool,outTotal,outFeeTotal,netA,netB,net,method:c.method};
+  const kShare=total>0?K/total:0,fShare=total>0?F/total:0,attr=base*kShare,attrF=base*fShare;
+  // 凱銀介紹：稅後 55 分
+  ins.forEach(x=>{const ka=total>0?base*x.f/total*c.share:0;inA[x.rm]=(inA[x.rm]||0)+ka;inB[x.rm]=(inB[x.rm]||0)+x.f*(1-c.tax)*c.share;});
+  // 理專介紹給凱銀：稅後 × 該筆比例（預設 10%）
+  outs.forEach(x=>{const r=rateOf(x),fa=total>0?base*x.f/total*r:0;x._a=fa;x._b=x.f*(1-c.tax)*r;outA[x.rm]=(outA[x.rm]||0)+fa;outB[x.rm]=(outB[x.rm]||0)+x._b;});
+  const sum=o=>Object.values(o).reduce((s,v)=>s+v,0);
+  const A={},B={};[...new Set(Object.keys(inA).concat(Object.keys(outA)))].forEach(rm=>{A[rm]=(inA[rm]||0)+(outA[rm]||0);B[rm]=(inB[rm]||0)+(outB[rm]||0);});
+  const poolInA=sum(inA),poolInB=sum(inB),poolOutA=sum(outA),poolOutB=sum(outB);
+  const poolA=poolInA+poolOutA,poolB=poolInB+poolOutB;
+  const isB=c.method==='B',use=isB?B:A,pool=isB?poolB:poolA,useIn=isB?inB:inA,useOut=isB?outB:outA;
+  const netA=base-poolA,netB=base-poolB,net=base-pool;
+  return {month:String(month),mp,ins,outs,inBy,outFee,K,F,d,duty,total,e,rate,base,kShare,fShare,attr,attrF,inA,inB,outA,outB,useIn,useOut,poolInA,poolInB,poolOutA,poolOutB,poolA,poolB,A,B,use,pool,netA,netB,net,method:c.method};
 }
-function rmsOf(R){return [...new Set(RMS.concat(Object.keys(R.inBy),Object.keys(R.outPay)))].filter(rm=>rm&&(RMS.includes(rm)||R.inBy[rm]||R.outPay[rm]));}
+function rmsOf(R){return [...new Set(RMS.concat(Object.keys(R.inBy),Object.keys(R.outFee)))].filter(rm=>rm&&(RMS.includes(rm)||R.inBy[rm]||R.outFee[rm]));}
 
 /* ====== 試算 ====== */
 function readCalc(){return {a:parseFloat($('c_a').value)||0,disc:parseFloat($('c_disc').value)||0,def:parseFloat($('c_def').value)||0};}
@@ -394,35 +400,37 @@ function renderCalc(){
   // 本月手收
   let h=`<div class="rline"><span class="k"><span class="tag self">a</span>${esc(FA)}自己</span><span class="v">${fmt(R.mp.a)}</span></div>`;
   rl.forEach(rm=>{h+=`<div class="rline"><span class="k"><span class="tag in">凱銀介紹</span>${esc(rm)}（當月合計）</span><span class="v">${fmt(R.inBy[rm]||0)}</span></div>`;});
-  rl.forEach(rm=>{h+=`<div class="rline"><span class="k"><span class="tag out">介紹給凱銀</span>${esc(rm)}（手續費收入）</span><span class="v">${fmt(R.outFee[rm]||0)}</span></div>`;});
+  rl.forEach(rm=>{h+=`<div class="rline"><span class="k"><span class="tag out">介紹給凱銀</span>${esc(rm)}（當月合計）</span><span class="v">${fmt(R.outFee[rm]||0)}</span></div>`;});
   $('o_fees').innerHTML=h;
-  // 總獎金
+  // 總獎金（三者合併算級距）
   $('o_d').textContent=fmt(R.d);$('o_duty').textContent=fmt(R.duty);$('o_total').textContent=fmt(R.total);
   $('o_e').textContent=fmt(R.e);$('o_rate').textContent=pct(R.rate);$('o_aftertax').textContent=fmt(R.base);
-  // 55 分
   document.querySelectorAll('#method_seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===c.method));
   const onA=c.method==='A'?' class="num on"':' class="num"',onB=c.method==='B'?' class="num on"':' class="num"';
+  // 凱銀介紹：55 分
   let ib='';
-  rl.forEach(rm=>{ib+=`<tr><td>${esc(rm)}</td><td class="num">${fmt(R.inBy[rm]||0)}</td><td${onA}>${fmt(R.A[rm]||0)}</td><td${onB}>${fmt(R.B[rm]||0)}</td></tr>`;});
-  ib+=`<tr class="tot"><td>凱銀合計</td><td class="num">${fmt(R.K)}</td><td class="num">${fmt(R.poolA)}</td><td class="num">${fmt(R.poolB)}</td></tr>`;
-  ib+=`<tr><td>${esc(FA)}淨得<span class="note">（參考）</span></td><td class="num">—</td><td class="num">${fmt(R.netA)}</td><td class="num">${fmt(R.netB)}</td></tr>`;
+  rl.forEach(rm=>{ib+=`<tr><td>${esc(rm)}</td><td class="num">${fmt(R.inBy[rm]||0)}</td><td${onA}>${fmt(R.inA[rm]||0)}</td><td${onB}>${fmt(R.inB[rm]||0)}</td></tr>`;});
+  ib+=`<tr class="tot"><td>合計</td><td class="num">${fmt(R.K)}</td><td class="num">${fmt(R.poolInA)}</td><td class="num">${fmt(R.poolInB)}</td></tr>`;
   $('in_body').innerHTML=ib;
   $('f_in').innerHTML=R.K>0?[
-    `<b>算法 a</b>　凱銀介紹占比 ${fmt(R.K)} ÷ ${fmt(R.total)} ＝ ${pct(R.kShare)}`,
-    `　${fmt(R.base)} × ${pct(R.kShare)} ＝ ${fmt(R.attr)}　× ${sh} ＝ <b>${fmt(R.poolA)}</b>`,
-    `<b>算法 b</b>　${fmt(R.K)} × (1−稅 ${pct(c.tax)}) × ${sh} ＝ <b>${fmt(R.poolB)}</b>`].join('<br>'):'本月沒有凱銀介紹的手收。';
-  // 介紹給凱銀
-  let ob='';rl.forEach(rm=>{ob+=`<tr><td>${esc(rm)}</td><td class="num">${fmt(R.outFee[rm]||0)}</td><td class="num">${fmt(R.outPay[rm]||0)}</td></tr>`;});
-  ob+=`<tr class="tot"><td>合計</td><td class="num">${fmt(R.outFeeTotal)}</td><td class="num">${fmt(R.outTotal)}</td></tr>`;
-  $('out_body').innerHTML=ob;$('def_rate_lbl').textContent=pct(c.defRate);
+    `<b>算法 a</b>　${fmt(R.base)} × 占比 ${pct(R.kShare)}（${fmt(R.K)} ÷ ${fmt(R.total)}）× ${sh} ＝ <b>${fmt(R.poolInA)}</b>`,
+    `<b>算法 b</b>　${fmt(R.K)} × (1−稅 ${pct(c.tax)}) × ${sh} ＝ <b>${fmt(R.poolInB)}</b>`].join('<br>'):'本月沒有凱銀介紹的手收。';
+  // 介紹給凱銀：稅後 × 比例
+  let ob='';
+  rl.forEach(rm=>{ob+=`<tr><td>${esc(rm)}</td><td class="num">${fmt(R.outFee[rm]||0)}</td><td${onA}>${fmt(R.outA[rm]||0)}</td><td${onB}>${fmt(R.outB[rm]||0)}</td></tr>`;});
+  ob+=`<tr class="tot"><td>合計</td><td class="num">${fmt(R.F)}</td><td class="num">${fmt(R.poolOutA)}</td><td class="num">${fmt(R.poolOutB)}</td></tr>`;
+  $('out_body').innerHTML=ob;$('def_rate_lbl').textContent=pct(c.defRate);$('def_rate_h').textContent=pct(c.defRate);
+  $('f_out').innerHTML=R.outs.length?R.outs.map(x=>`・${esc(x.n)}（${esc(x.rm)}）　a：${fmt(R.base)} × ${pct(R.total?x.f/R.total:0)} × ${pct(rateOf(x))} ＝ ${fmt(x._a)}　｜　b：${fmt(x.f)} × ${pct(1-c.tax)} × ${pct(rateOf(x))} ＝ ${fmt(x._b)}`).join('<br>'):'本月沒有介紹給凱銀的手收。';
   // 撥付
-  let s='',n=0;
-  rl.forEach(rm=>{if((R.inBy[rm]||0)>0)s+=`<div class="row"><span>${['①','②','③','④','⑤'][n++]||'・'} ${esc(FA)} 付 ${esc(rm)}</span><b>${fmt(R.use[rm]||0)}</b></div>`;});
-  rl.forEach(rm=>{if((R.outPay[rm]||0)>0.5)s+=`<div class="row in"><span>${['①','②','③','④','⑤'][n++]||'・'} 凱銀付 ${esc(FA)}（${esc(rm)} 案件）</span><b>${fmt(R.outPay[rm])}</b></div>`;});
-  s+=`<div class="row net"><span>${esc(FA)} 淨得（稅後總獎金 − 付 RM ＋ 凱銀付）</span><b>${fmt(R.net)}</b></div>`;
+  let s='',n=0;const no=['①','②','③','④','⑤'];
+  rl.forEach(rm=>{const v=R.use[rm]||0;if(!(R.inBy[rm]||R.outFee[rm]))return;
+    const parts=[];if(R.inBy[rm])parts.push('凱銀介紹 '+fmt(R.useIn[rm]||0));if(R.outFee[rm])parts.push('介紹給凱銀 '+fmt(R.useOut[rm]||0));
+    s+=`<div class="row"><span>${no[n++]||'・'} ${esc(FA)} 付 ${esc(rm)}<br><small style="color:var(--ink-soft);font-size:11.5px">${parts.join('＋')}</small></span><b>${fmt(v)}</b></div>`;});
+  if(!n)s+=`<div class="row"><span style="color:var(--ink-soft)">本月沒有合作案件</span></div>`;
+  s+=`<div class="row net"><span>${esc(FA)} 淨得（稅後總獎金 − 付 RM）<br><small style="font-weight:400;color:var(--ink-soft);font-size:11.5px">算法 a ${fmt(R.netA)}｜算法 b ${fmt(R.netB)}</small></span><b>${fmt(R.net)}</b></div>`;
   $('settle').innerHTML=s;
   const adv=$('advice');adv.style.display='block';
-  if(c.method==='A'&&R.K>0&&R.base<=0){adv.className='msg err';adv.textContent='算法 a：'+FA+'本月總手收未超過責任額，稅後總獎金為 0，凱銀 RM 也分不到。可補上自己手收 a，或改用算法 b。';}
+  if(c.method==='A'&&(R.K+R.F)>0&&R.base<=0){adv.className='msg err';adv.textContent='算法 a：'+FA+'本月總手收未超過責任額，稅後總獎金為 0，凱銀 RM 也分不到。可改用算法 b。';}
   else if(R.net<0){adv.className='msg err';adv.textContent='注意：'+FA+'本月淨得為負數（付給凱銀 RM 的比稅後總獎金還多）。';}
   else{adv.className='msg ok';adv.textContent='目前採用：'+methodLab(c.method)+'。切換上方按鈕會同步存回雲端，月報一起重算。';}
   window.__last=R;
@@ -463,12 +471,12 @@ function renderAddForm(){
 }
 function onCustChange(){
   const v=$('a_cust').value,el=$('a_attr');const c=DB.gz.find(x=>x.n===v);const out=!!(c&&c.d==='out');
-  $('a_out_box').style.display=out?'grid':'none';$('a_fee_lbl').textContent=out?'手續費收入（元）':'手收（元）';
+  $('a_out_box').style.display=out?'grid':'none';$('a_fee_lbl').textContent='手收（元）';
   if(out&&$('a_rate').value==='')$('a_rate').value=+(DB.cfg.defRate*100).toFixed(2);
   if(!v){el.textContent='';el.className='note';return;}
   if(v===SELF_OPT){el.className='attr self';el.textContent='➕ 累加到 '+FA+' 的「自己手收 a」（直接加進當月 a，不記入客戶明細）';return;}
   el.className='attr '+(c?c.d:'');
-  el.textContent=c?(c.d==='in'?('→ 凱銀介紹（'+c.rm+'）：算進'+FA+'手收，'+c.rm+' 分稅後 '+pct(DB.cfg.share)):('→ '+FA+'介紹給凱銀（'+c.rm+'）：凱銀依手續費收入 × 比例付'+FA)):'';
+  el.textContent=c?(c.d==='in'?('→ 凱銀介紹（'+c.rm+'）：算進'+FA+'手收，'+c.rm+' 分稅後 '+pct(DB.cfg.share)):('→ '+FA+'介紹給凱銀（'+c.rm+'）：算進'+FA+'手收，'+c.rm+' 分稅後 '+pct(DB.cfg.defRate)+'（可逐筆改）')):'';
 }
 async function doAdd(){
   const v=$('a_cust').value,month=$('a_month').value.trim(),f=parseFloat($('a_fee').value)||0;
@@ -487,7 +495,7 @@ async function doAdd(){
   if(c.d==='out'){const ri=$('a_rate').value.trim();rec.r=ri===''?DB.cfg.defRate:(parseFloat(ri)||0)/100;rec.note=$('a_note').value.trim();}
   showMsg('a_msg','','寫入中…');
   const res=await writeDB(d=>{d.md.push(rec);});
-  if(res.ok){showMsg('a_msg','ok','✅ 已寫入明細：'+c.n+' '+month+' '+fmt(f)+(c.d==='out'?('（'+pct(rec.r)+' → 凱銀付 '+fmt(f*rec.r)+'）'):('（凱銀介紹·'+c.rm+'）')));
+  if(res.ok){showMsg('a_msg','ok','✅ 已寫入明細：'+c.n+' '+month+' '+fmt(f)+(c.d==='out'?('（介紹給凱銀·'+c.rm+'，稅後 '+pct(rec.r)+'）'):('（凱銀介紹·'+c.rm+'）')));
     $('a_fee').value='';$('a_rate').value='';$('a_note').value='';$('a_cust').value='';renderAll();}
   else showMsg('a_msg','err','✗ 寫入失敗：'+res.error);
 }
@@ -529,7 +537,7 @@ function renderCustomers(){
   if(!rows.length){tb.innerHTML='<tr><td colspan="5" style="color:var(--ink-soft)">尚無客戶，請到「新增手收」最下方新增</td></tr>';return;}
   let h='';
   ['in','out'].forEach(d=>{const g=rows.filter(r=>r.c.d===d).sort((x,y)=>y.sum-x.sum);if(!g.length)return;
-    h+=`<tr class="grp"><td colspan="5"><span class="tag ${d}">${esc(DIR_FULL[d])}</span>　<span style="font-weight:400;color:var(--ink-soft)">${g.length} 位・${d==='in'?'手收':'手續費收入'} ${fmt(tot[d])}</span></td></tr>`;
+    h+=`<tr class="grp"><td colspan="5"><span class="tag ${d}">${esc(DIR_FULL[d])}</span>　<span style="font-weight:400;color:var(--ink-soft)">${g.length} 位・手收 ${fmt(tot[d])}</span></td></tr>`;
     g.forEach(({c,sum})=>{h+=`<tr><td style="padding:4px 6px"><button type="button" class="ebtn ce-btn" data-n="${esc(c.n)}">✎</button></td><td>${esc(c.n)}</td><td>${esc(c.rm)}</td><td class="num">${fmt(sum)}</td><td class="num">${tot[d]?(sum/tot[d]*100).toFixed(1)+'%':'—'}</td></tr>`;});});
   tb.innerHTML=h;
   tb.querySelectorAll('.ce-btn').forEach(b=>b.onclick=()=>openCust(b.dataset.n));
@@ -566,7 +574,7 @@ function renderDetail(){
   tb.innerHTML=h;tb.querySelectorAll('.d-btn').forEach(b=>b.onclick=()=>openEdit(b.dataset.id));
 }
 let editId=null;
-function syncEditDir(){const out=$('e_dir').value==='out';$('e_rate_box').style.visibility=out?'visible':'hidden';$('e_fee_lbl').textContent=out?'手續費收入':'手收';}
+function syncEditDir(){const out=$('e_dir').value==='out';$('e_rate_box').style.visibility=out?'visible':'hidden';$('e_fee_lbl').textContent='手收';}
 function openEdit(id){
   const x=DB.md.find(r=>r.id===id);if(!x)return;editId=id;
   fillSelect($('e_dir'),[{v:'in',t:DIR_FULL.in},{v:'out',t:DIR_FULL.out}],x.d);fillSelect($('e_rm'),[...new Set(RMS.concat([x.rm]))],x.rm);
@@ -589,13 +597,13 @@ function delEdit(){armBtn($('e_del'),'🗑 刪除此筆',async()=>{const id=edit
 
 /* ====== 月報 ====== */
 function renderReport(){
-  $('report_head').innerHTML='<tr><th>月份</th><th class="num">a</th><th class="num">凱銀介紹</th><th class="num">稅後獎金</th>'+RMS.map(rm=>`<th class="num">付 ${esc(rm)}</th>`).join('')+'<th class="num">凱銀付</th><th class="num">淨得</th></tr>';
+  $('report_head').innerHTML='<tr><th>月份</th><th class="num">a</th><th class="num">凱銀介紹</th><th class="num">介紹給凱銀</th><th class="num">稅後獎金</th>'+RMS.map(rm=>`<th class="num">付 ${esc(rm)}</th>`).join('')+'<th class="num">淨得</th></tr>';
   const ms=allMonths().slice().reverse(),cols=RMS.length+6;
   if(!ms.length){$('report_body').innerHTML=`<tr><td colspan="${cols}" style="color:var(--ink-soft)">尚無資料</td></tr>`;return;}
-  const T={a:0,K:0,base:0,out:0,net:0};RMS.forEach(rm=>T[rm]=0);let h='';
-  ms.forEach(mo=>{const R=calcMonth(mo);T.a+=R.mp.a;T.K+=R.K;T.base+=R.base;T.out+=R.outTotal;T.net+=R.net;RMS.forEach(rm=>T[rm]+=R.use[rm]||0);
-    h+=`<tr><td>${mo}</td><td class="num">${fmt(R.mp.a)}</td><td class="num">${fmt(R.K)}</td><td class="num">${fmt(R.base)}</td>${RMS.map(rm=>`<td class="num">${fmt(R.use[rm]||0)}</td>`).join('')}<td class="num">${fmt(R.outTotal)}</td><td class="num">${fmt(R.net)}</td></tr>`;});
-  h+=`<tr class="tot"><td>累計</td><td class="num">${fmt(T.a)}</td><td class="num">${fmt(T.K)}</td><td class="num">${fmt(T.base)}</td>${RMS.map(rm=>`<td class="num">${fmt(T[rm])}</td>`).join('')}<td class="num">${fmt(T.out)}</td><td class="num">${fmt(T.net)}</td></tr>`;
+  const T={a:0,K:0,F:0,base:0,net:0};RMS.forEach(rm=>T[rm]=0);let h='';
+  ms.forEach(mo=>{const R=calcMonth(mo);T.a+=R.mp.a;T.K+=R.K;T.F+=R.F;T.base+=R.base;T.net+=R.net;RMS.forEach(rm=>T[rm]+=R.use[rm]||0);
+    h+=`<tr><td>${mo}</td><td class="num">${fmt(R.mp.a)}</td><td class="num">${fmt(R.K)}</td><td class="num">${fmt(R.F)}</td><td class="num">${fmt(R.base)}</td>${RMS.map(rm=>`<td class="num">${fmt(R.use[rm]||0)}</td>`).join('')}<td class="num">${fmt(R.net)}</td></tr>`;});
+  h+=`<tr class="tot"><td>累計</td><td class="num">${fmt(T.a)}</td><td class="num">${fmt(T.K)}</td><td class="num">${fmt(T.F)}</td><td class="num">${fmt(T.base)}</td>${RMS.map(rm=>`<td class="num">${fmt(T[rm])}</td>`).join('')}<td class="num">${fmt(T.net)}</td></tr>`;
   $('report_body').innerHTML=h;
 }
 
@@ -606,7 +614,7 @@ function renderAll(){
 }
 
 /* ====== 傳送訊息 ====== */
-function methodLab(m){return m==='A'?'算法 a（套用獎金公式）':'算法 b（手收直接扣稅對半）';}
+function methodLab(m){return m==='A'?'算法 a（套用獎金公式）':'算法 b（手收直接扣稅）';}
 function wantDetail(){return $('send_detail').checked;}
 function detailLines(R){
   const out=[];
@@ -614,53 +622,48 @@ function detailLines(R){
     g.forEach(x=>out.push(`　${x.n}（${x.rm}）　${fmt(x.f)}`+(d==='out'?`　×${pct(rateOf(x))}`:'')+(x.note?`　${x.note}`:'')));});
   return out;
 }
-function payLines(R,use,pre){
+function payLines(R,pre){
   const L=[];let n=0;const no=['①','②','③','④','⑤'];
-  RMS.forEach(rm=>{if((R.inBy[rm]||0)>0)L.push(`${pre}${no[n++]||'・'} ${FA} 付 ${rm}　${fmt(use[rm]||0)}`);});
-  RMS.forEach(rm=>{if((R.outPay[rm]||0)>0.5)L.push(`${pre}${no[n++]||'・'} 凱銀付 ${FA}（${rm} 案件）　${fmt(R.outPay[rm])}`);});
+  RMS.forEach(rm=>{if(!(R.inBy[rm]||R.outFee[rm]))return;const parts=[];
+    if(R.inBy[rm])parts.push('凱銀介紹 '+fmt(R.useIn[rm]||0));if(R.outFee[rm])parts.push('介紹給凱銀 '+fmt(R.useOut[rm]||0));
+    L.push(`${pre}${no[n++]||'・'} ${FA} 付 ${rm}　${fmt(R.use[rm]||0)}`+(parts.length>1?`（${parts.join('＋')}）`:''));});
   if(!L.length)L.push(pre+'本月無應付款項');
   return L;
 }
 function buildMsg(withCalc){
-  const R=window.__last;if(!R)return '';const c=DB.cfg,sh=pct(c.share);
-  const L=[`📊 凱銀合作分潤${withCalc?'（含算式）':''}｜${TEAM.team}`,`${R.month}　${FA} × ${RMS.join('・')}`,'────────────'];
+  const R=window.__last;if(!R)return '';const c=DB.cfg,sh=pct(c.share),isA=c.method==='A';
+  const L=[`📊 凱銀合作分潤${withCalc?'（含算式）':''}｜${TEAM.team}`,`${R.month}　${FA} × ${RMS.join('・')}`,`採用 ${methodLab(c.method)}`,'────────────'];
   if(withCalc){
-    L.push('〔手收〕',`　${FA}自己 a　${fmt(R.mp.a)}`);
+    L.push('〔手收（合併計算級距）〕',`　${FA}自己 a　${fmt(R.mp.a)}`);
     RMS.forEach(rm=>{if(R.inBy[rm])L.push(`　凱銀介紹·${rm}　${fmt(R.inBy[rm])}`);});
-    L.push(`　總手收　${fmt(R.total)}`,'');
-    if(c.method==='A'){
-      L.push('〔計算〕',`　責任額　${fmt(R.d)}${R.mp.def?` ＋ 遞延 ${fmt(R.mp.def)} ＝ ${fmt(R.duty)}`:''}`,
-        `　淨業績 ＝ ${fmt(R.total)} − ${fmt(R.duty)} ＝ ${fmt(R.e)}`,`　落點比例　${pct(R.rate)}`,
-        `　稅後總獎金 ＝ 淨業績 × ${pct(R.rate)}${R.mp.disc?` × (1−折扣${pct(R.mp.disc)})`:''} × (1−稅${pct(c.tax)})`,`　　＝ ${fmt(R.base)}`,'');
-    }
+    RMS.forEach(rm=>{if(R.outFee[rm])L.push(`　介紹給凱銀·${rm}　${fmt(R.outFee[rm])}`);});
+    L.push(`　總手收　${fmt(R.total)}`,'','〔計算〕',`　責任額　${fmt(R.d)}${R.mp.def?` ＋ 遞延 ${fmt(R.mp.def)} ＝ ${fmt(R.duty)}`:''}`,
+      `　淨業績 ＝ ${fmt(R.total)} − ${fmt(R.duty)} ＝ ${fmt(R.e)}`,`　落點比例　${pct(R.rate)}`,
+      `　稅後總獎金 ＝ 淨業績 × ${pct(R.rate)}${R.mp.disc?` × (1−折扣${pct(R.mp.disc)})`:''} × (1−稅${pct(c.tax)})`,`　　＝ ${fmt(R.base)}`,'');
   }
-  L.push(`〔凱銀介紹 · 稅後 55 分〕${methodLab(c.method)}`);
+  L.push(`〔凱銀介紹 · 稅後${c.share===0.5?' 55 分':' '+sh}〕`);
   if(R.K>0){
-    RMS.forEach(rm=>{if(R.inBy[rm])L.push(`　${rm}　手收 ${fmt(R.inBy[rm])} → 分得 ${fmt(R.use[rm])}`);});
-    if(withCalc){
-      if(c.method==='A')L.push(`　凱銀介紹占比 ${fmt(R.K)} ÷ ${fmt(R.total)} ＝ ${pct(R.kShare)}`,`　${fmt(R.base)} × ${pct(R.kShare)} × ${sh} ＝ ${fmt(R.poolA)}（依 RM 介紹手收比例分）`);
-      else L.push(`　${fmt(R.K)} × (1−稅${pct(c.tax)}) × ${sh} ＝ ${fmt(R.poolB)}`);
-    }
+    RMS.forEach(rm=>{if(R.inBy[rm])L.push(`　${rm}　手收 ${fmt(R.inBy[rm])} → 分得 ${fmt(R.useIn[rm]||0)}`);});
+    if(withCalc)L.push(isA?`　${fmt(R.base)} × 占比 ${pct(R.kShare)} × ${sh} ＝ ${fmt(R.poolInA)}`:`　${fmt(R.K)} × (1−稅${pct(c.tax)}) × ${sh} ＝ ${fmt(R.poolInB)}`);
   }else L.push('　（本月無）');
-  L.push('',`〔${FA}介紹給凱銀 · 手續費收入 × 比例〕`);
+  L.push('',`〔${FA}介紹給凱銀 · 稅後 × 比例〕`);
   if(R.outs.length){
-    RMS.forEach(rm=>{if(R.outFee[rm])L.push(`　${rm}　收入 ${fmt(R.outFee[rm])} → 凱銀付 ${fmt(R.outPay[rm])}`);});
-    if(withCalc)R.outs.forEach(x=>L.push(`　・${x.n}　${fmt(x.f)} × ${pct(rateOf(x))} ＝ ${fmt(x.f*rateOf(x))}`));
+    RMS.forEach(rm=>{if(R.outFee[rm])L.push(`　${rm}　手收 ${fmt(R.outFee[rm])} → 分得 ${fmt(R.useOut[rm]||0)}`);});
+    if(withCalc)R.outs.forEach(x=>L.push(isA?`　・${x.n}　${fmt(R.base)} × 占比 ${pct(R.total?x.f/R.total:0)} × ${pct(rateOf(x))} ＝ ${fmt(x._a)}`:`　・${x.n}　${fmt(x.f)} × (1−稅${pct(c.tax)}) × ${pct(rateOf(x))} ＝ ${fmt(x._b)}`));
   }else L.push('　（本月無）');
-  L.push('','〔撥付〕');payLines(R,R.use,'　').forEach(x=>L.push(x));
+  L.push('','〔撥付〕');payLines(R,'　').forEach(x=>L.push(x));
   if(withCalc)L.push(`　${FA}淨得　${fmt(R.net)}`);
   if(wantDetail()){const dl=detailLines(R);if(dl.length){L.push('');dl.forEach(x=>L.push(x));}}
   return L.join('\n');
 }
 function buildCompare(){
   const R=window.__last;if(!R)return '';const c=DB.cfg;
-  const L=[`📊 凱銀合作分潤 · 算法 a／b 比較｜${TEAM.team}`,`${R.month}　${FA} × ${RMS.join('・')}`,`凱銀介紹手收 ${fmt(R.K)}／${FA}稅後總獎金 ${fmt(R.base)}`,'────────────'];
+  const L=[`📊 凱銀合作分潤 · 算法 a／b 比較｜${TEAM.team}`,`${R.month}　${FA} × ${RMS.join('・')}`,`總手收 ${fmt(R.total)}（落點 ${pct(R.rate)}）／${FA}稅後總獎金 ${fmt(R.base)}`,'────────────'];
   [['A',R.A,R.poolA,R.netA],['B',R.B,R.poolB,R.netB]].forEach(([m,use,pool,net])=>{
     L.push(`${c.method===m?'★ ':''}${methodLab(m)}`);
-    RMS.forEach(rm=>{if(R.inBy[rm])L.push(`　付 ${rm}　${fmt(use[rm])}`);});
-    L.push(`　凱銀合計 ${fmt(pool)}／${FA}淨得 ${fmt(net)}`,'');
+    RMS.forEach(rm=>{if(R.inBy[rm]||R.outFee[rm])L.push(`　付 ${rm}　${fmt(use[rm]||0)}`);});
+    L.push(`　付凱銀合計 ${fmt(pool)}／${FA}淨得 ${fmt(net)}`,'');
   });
-  if(R.outTotal>0)L.push(`凱銀付${FA}（兩種算法相同）　${fmt(R.outTotal)}`,'');
   L.push('★＝目前採用');
   return L.join('\n');
 }
