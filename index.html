@@ -117,6 +117,11 @@
         <div class="field"><label>前期遞延</label><input type="text" id="c_def" readonly class="ro"></div>
       </div>
       <div class="msg" id="c_src" style="margin-top:0"></div>
+      <div class="field" style="margin-top:10px"><label>本月獎金稅率 % <span class="hint" id="c_tax_hint"></span></label>
+        <div style="display:flex;gap:8px;align-items:center"><input type="number" id="c_tax" min="20" max="40" step="1" inputmode="decimal" style="flex:1 1 0;min-width:0">
+        <button type="button" class="btn" id="c_tax_save" style="flex:none;width:auto;padding:10px 14px;font-size:13.5px">儲存</button>
+        <button type="button" class="btn ghost" id="c_tax_reset" style="flex:none;width:auto;padding:10px 12px;font-size:13px">還原預設</button></div></div>
+      <div class="msg" id="c_tax_msg" style="display:none"></div>
       <div class="note" style="margin-top:6px">以上三項由主程式自動帶入（主程式當月 a＋b＋c 總手收），這裡不用輸入；凱銀介紹、介紹給凱銀的手收由「明細」當月自動加總。</div>
     </div>
 
@@ -131,7 +136,7 @@
         <div class="field"><label>自訂責任額 <span class="hint" id="s_duty_hint"></span></label><input type="number" id="s_duty" inputmode="numeric" placeholder="留空＝月薪 × 月數 ÷ 12 × 倍數"></div>
         <div class="grid3">
           <div class="field"><label>凱銀分得 %</label><input type="number" id="s_share" inputmode="decimal"></div>
-          <div class="field"><label>獎金稅率 %</label><input type="number" id="s_tax" inputmode="decimal"></div>
+          <div class="field"><label>預設獎金稅率 %<span class="hint">20～40</span></label><input type="number" id="s_tax" min="20" max="40" step="1" inputmode="decimal"></div>
           <div class="field"><label>介紹給凱銀 %</label><input type="number" id="s_rate" inputmode="decimal" step="0.1"></div>
         </div>
         <div class="field"><label>新月份預設獎勵折扣 <span class="hint">如 0.1</span></label><input type="number" id="s_disc" step="0.01" inputmode="decimal"></div>
@@ -320,11 +325,14 @@ function loadData(s){
   DB.cfg={...DEF_CFG,...(s.cfg||{})};
   DB.gz=vals(s.gz).map(c=>({n:String(c.n||''),d:c.d==='out'?'out':'in',rm:String(c.rm||'')}));
   DB.md=vals(s.md).map(r=>({id:r.id||newId(),n:String(r.n||''),m:String(r.m||''),f:Number(r.f)||0,d:r.d==='out'?'out':'in',rm:String(r.rm||''),r:(r.r!=null&&r.r!=='')?Number(r.r):null,note:String(r.note||'')}));
+  DB.taxm={};Object.entries(s.taxm||{}).forEach(([k,v])=>{if(v!=null&&isFinite(Number(v)))DB.taxm[String(k)]=Number(v);});
   DB.mp=vals(s.mp).map(p=>({m:String(p.m),a:Number(p.a)||0,disc:(p.disc!=null?Number(p.disc):DB.cfg.disc),def:Number(p.def)||0}));
 }
 function monthParam(m){const s=(DB.src&&DB.src.months)?DB.src.months[String(m)]:null;
   if(s)return {m:String(m),a:Number(s.t)||0,disc:Number(s.disc)||0,def:Number(s.def)||0,src:true};
   return {m:String(m),a:0,disc:DB.cfg.disc,def:0,src:false};}
+const TAX_MIN=0.2,TAX_MAX=0.4;
+function monthTax(m){const v=(DB.taxm||{})[String(m)];return (v!=null&&isFinite(v))?v:DB.cfg.tax;}
 function rateOf(x){return (x.r!=null&&isFinite(x.r))?x.r:DB.cfg.defRate;}
 function dutyCalc(){const c=DB.cfg;return c.salary*c.months/12*c.mult;}
 function dutyBase(m){const s=(m&&DB.src&&DB.src.months)?DB.src.months[String(m)]:null;if(s&&s.d!=null)return Number(s.d);const c=DB.cfg;return (c.duty!=null&&c.duty!==''&&isFinite(Number(c.duty)))?Number(c.duty):dutyCalc();}
@@ -362,7 +370,7 @@ function calcMonth(month,over){
   const K=ins.reduce((s,x)=>s+x.f,0),F=outs.reduce((s,x)=>s+x.f,0);
   // 兩種方向都併入理專總手收，合併計算級距
   const d=dutyBase(month),duty=d+mp.def,total=mp.a+K+F,e=total-duty,rate=bracket(e);
-  const base=Math.max(0,e*rate)*(1-mp.disc)*(1-c.tax);
+  const tx=monthTax(month),base=Math.max(0,e*rate)*(1-mp.disc)*(1-tx);
   const kShare=total>0?K/total:0,fShare=total>0?F/total:0,attr=base*kShare,attrF=base*fShare;
   // 凱銀介紹：稅後 55 分
   ins.forEach(x=>{const ka=total>0?base*x.f/total*c.share:0;inA[x.rm]=(inA[x.rm]||0)+ka;inB[x.rm]=(inB[x.rm]||0)+x.f*c.net*c.share;});
@@ -374,7 +382,7 @@ function calcMonth(month,over){
   const poolA=poolInA+poolOutA,poolB=poolInB+poolOutB;
   const isB=false,use=isB?B:A,pool=isB?poolB:poolA,useIn=isB?inB:inA,useOut=isB?outB:outA;
   const blk=total>0?base*(K+F)/total:0,netA=blk-poolA,netB=blk-poolB,net=blk-pool;
-  return {blk,month:String(month),mp,ins,outs,inBy,outFee,K,F,d,duty,total,e,rate,base,kShare,fShare,attr,attrF,inA,inB,outA,outB,useIn,useOut,poolInA,poolInB,poolOutA,poolOutB,poolA,poolB,A,B,use,pool,netA,netB,net,method:c.method};
+  return {tax:tx,taxOwn:(DB.taxm||{})[String(month)]!=null,blk,month:String(month),mp,ins,outs,inBy,outFee,K,F,d,duty,total,e,rate,base,kShare,fShare,attr,attrF,inA,inB,outA,outB,useIn,useOut,poolInA,poolInB,poolOutA,poolOutB,poolA,poolB,A,B,use,pool,netA,netB,net,method:c.method};
 }
 function rmsOf(R){return [...new Set(RMS.concat(Object.keys(R.inBy),Object.keys(R.outFee)))].filter(rm=>rm&&(RMS.includes(rm)||R.inBy[rm]||R.outFee[rm]));}
 
@@ -417,10 +425,17 @@ function renderCalc(){
   else adv.style.display='none';
   window.__last=R;
 }
-function onMonthChange(){const mp=monthParam($('c_month').value);$('c_a').value=fmt(mp.a);$('c_disc').value=mp.disc;$('c_def').value=fmt(mp.def);
+function onMonthChange(){const mp=monthParam($('c_month').value);const _m=$('c_month').value,_own=(DB.taxm||{})[_m]!=null;$('c_tax').value=+(monthTax(_m)*100).toFixed(2);$('c_tax_hint').textContent=_own?'（本月自訂）':'（用預設 '+pct(DB.cfg.tax)+'）';$('c_tax_reset').style.display=_own?'':'none';$('c_a').value=fmt(mp.a);$('c_disc').value=mp.disc;$('c_def').value=fmt(mp.def);
   const at=DB.src&&DB.src.at?new Date(DB.src.at):null;const el=$('c_src');
   el.className='msg '+(mp.src?'ok':'err');el.textContent=mp.src?('✅ 已由主程式帶入（主程式最後更新 '+(at?at.toLocaleString('zh-TW',{hour12:false}):'—')+'）'):('⚠️ 主程式 '+$('c_month').value+' 尚無'+FA+'的手收資料，暫以 0 計算；在主程式登打後打開一次主程式即會同步。');
   renderCalc();}
+async function saveMonthTax(reset){
+  const m=$('c_month').value;let v=null;
+  if(!reset){v=parseFloat($('c_tax').value);if(!isFinite(v)||v<TAX_MIN*100||v>TAX_MAX*100){showMsg('c_tax_msg','err','稅率請填 20～40');return;}v=v/100;}
+  showMsg('c_tax_msg','','儲存中…');
+  const res=await writeDB(d=>{d.taxm=d.taxm||{};if(reset)delete d.taxm[m];else d.taxm[m]=v;});
+  if(res.ok){showMsg('c_tax_msg','ok',reset?('✅ '+m+' 已還原為預設稅率'):('✅ '+m+' 獎金稅率已設為 '+pct(v)+'（主程式下次開啟同步）'));renderAll();}else showMsg('c_tax_msg','err','✗ 儲存失敗：'+res.error);
+}
 function renderSet(){
   const c=DB.cfg;$('s_salary').value=c.salary;$('s_months').value=c.months;$('s_mult').value=c.mult;
   $('s_duty').value=(c.duty!=null&&c.duty!=='')?c.duty:'';$('s_duty_hint').textContent='（公式值 '+fmt(dutyCalc())+'）';
@@ -429,7 +444,7 @@ function renderSet(){
 async function doSaveSet(){
   showMsg('s_msg','','儲存中…');const dv=$('s_duty').value.trim();
   const patch={salary:parseFloat($('s_salary').value)||0,months:parseFloat($('s_months').value)||0,mult:parseFloat($('s_mult').value)||0,duty:dv===''?null:(parseFloat(dv)||0),
-    share:(parseFloat($('s_share').value)||0)/100,tax:(parseFloat($('s_tax').value)||0)/100,defRate:(parseFloat($('s_rate').value)||0)/100,disc:parseFloat($('s_disc').value)||0};
+    share:(parseFloat($('s_share').value)||0)/100,tax:Math.min(TAX_MAX,Math.max(TAX_MIN,(parseFloat($('s_tax').value)||20)/100)),defRate:(parseFloat($('s_rate').value)||0)/100,disc:parseFloat($('s_disc').value)||0};
   const res=await writeDB(d=>{d.cfg={...DEF_CFG,...(d.cfg||{}),...patch};});
   if(res.ok){showMsg('s_msg','ok','✅ 設定已儲存，試算與月報已重算');renderAll();}else showMsg('s_msg','err','✗ 儲存失敗：'+res.error);
 }
@@ -594,7 +609,7 @@ function buildMsg(withCalc){
     RMS.forEach(rm=>{if(R.outFee[rm])L.push(`　介紹給凱銀·${rm}　${fmt(R.outFee[rm])}`);});
     L.push(`　總手收　${fmt(R.total)}`,'','〔計算〕',`　責任額　${fmt(R.d)}${R.mp.def?` ＋ 遞延 ${fmt(R.mp.def)} ＝ ${fmt(R.duty)}`:''}`,
       `　淨業績 ＝ ${fmt(R.total)} − ${fmt(R.duty)} ＝ ${fmt(R.e)}`,`　落點比例　${pct(R.rate)}`,
-      `　稅後總獎金 ＝ 淨業績 × ${pct(R.rate)}${R.mp.disc?` × (1−折扣${pct(R.mp.disc)})`:''} × (1−稅${pct(c.tax)})`,`　　＝ ${fmt(R.base)}`,'');
+      `　稅後總獎金 ＝ 淨業績 × ${pct(R.rate)}${R.mp.disc?` × (1−折扣${pct(R.mp.disc)})`:''} × (1−稅${pct(R.tax)})`,`　　＝ ${fmt(R.base)}`,'');
   }
   L.push(`〔凱銀介紹 · 稅後${c.share===0.5?' 55 分':' '+sh}〕`);
   if(R.K>0){
@@ -639,6 +654,8 @@ function buildTabs(){
 $('c_month').addEventListener('change',onMonthChange);
 $('set_toggle').addEventListener('click',()=>{const b=$('set_body'),open=b.style.display==='none';b.style.display=open?'block':'none';$('set_arrow').textContent=open?'▾':'▸';});
 $('s_save').addEventListener('click',doSaveSet);
+$('c_tax_save').addEventListener('click',()=>saveMonthTax(false));$('c_tax_reset').addEventListener('click',()=>saveMonthTax(true));
+$('c_tax').addEventListener('input',()=>{const v=parseFloat($('c_tax').value);if(isFinite(v)&&v>=20&&v<=40){DB.taxm=DB.taxm||{};const _m=$('c_month').value,_o=DB.taxm[_m];DB.taxm[_m]=v/100;renderCalc();if(_o==null)delete DB.taxm[_m];else DB.taxm[_m]=_o;}});
 $('a_cust').addEventListener('change',()=>{$('a_rate').value='';onCustChange();});
 $('a_submit').addEventListener('click',doAdd);
 $('nc_submit').addEventListener('click',doAddCust);
