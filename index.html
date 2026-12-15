@@ -92,6 +92,7 @@
   .settle .row.net{border-top:1.5px solid rgba(0,43,92,.25);margin-top:4px;padding-top:9px}
   .settle .row.net span{font-weight:700;font-size:13.5px}
   .settle .row.net b{color:var(--teal)}
+  input.ro{background:var(--card-soft);color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -111,13 +112,12 @@
       <h2><span class="dot"></span>試算</h2>
       <div class="field"><label>月份</label><select id="c_month"></select></div>
       <div class="grid3" style="margin-top:2px">
-        <div class="field"><label>自己手收 a</label><input type="number" id="c_a" inputmode="numeric"></div>
-        <div class="field"><label>獎勵折扣</label><input type="number" id="c_disc" step="0.01" inputmode="decimal"></div>
-        <div class="field"><label>前期遞延</label><input type="number" id="c_def" inputmode="numeric"></div>
+        <div class="field"><label>主程式總手收</label><input type="text" id="c_a" readonly class="ro"></div>
+        <div class="field"><label>獎勵折扣</label><input type="text" id="c_disc" readonly class="ro"></div>
+        <div class="field"><label>前期遞延</label><input type="text" id="c_def" readonly class="ro"></div>
       </div>
-      <div class="note">凱銀介紹、介紹給凱銀的手收由「明細」當月自動加總；改上面 a／折扣／遞延可即時試算，按下方存回本月。</div>
-      <button class="btn ghost" id="c_save" style="margin-top:10px">儲存本月參數（a／折扣／遞延）</button>
-      <div class="msg" id="c_msg" style="display:none"></div>
+      <div class="msg" id="c_src" style="margin-top:0"></div>
+      <div class="note" style="margin-top:6px">以上三項由主程式自動帶入（主程式當月 a＋b＋c 總手收），這裡不用輸入；凱銀介紹、介紹給凱銀的手收由「明細」當月自動加總。</div>
     </div>
 
     <div class="card">
@@ -150,7 +150,7 @@
       <h2><span class="dot"></span>本月總獎金</h2>
       <div class="rline"><span class="k">責任額 d</span><span class="v" id="o_d"></span></div>
       <div class="rline"><span class="k">應扣總額</span><span class="v" id="o_duty"></span></div>
-      <div class="rline"><span class="k">總手收（a ＋ 凱銀介紹 ＋ 介紹給凱銀）</span><span class="v" id="o_total"></span></div>
+      <div class="rline"><span class="k">總手收（主程式 ＋ 凱銀介紹 ＋ 介紹給凱銀）</span><span class="v" id="o_total"></span></div>
       <div class="rline"><span class="k">淨收入 e</span><span class="v" id="o_e"></span></div>
       <div class="rline"><span class="k">落點式比例</span><span class="v"><span class="pill" id="o_rate"></span></span></div>
       <div class="hlbox"><div class="cap">總獎金（稅後）</div><div class="amt" id="o_aftertax"></div></div>
@@ -189,7 +189,6 @@
     <div class="card">
       <h2><span class="dot"></span>新增手收</h2>
       <div class="field"><label>客戶</label><select id="a_cust"></select></div>
-      <div class="tipbox">💡 選最上面的<b>「<span class="fa"></span>（累加到自己手收 a）」</b>＝累加到自己手收 a（不記入客戶明細）</div>
       <div id="a_attr" class="note" style="margin:-2px 0 10px"></div>
       <div class="grid2">
         <div class="field"><label>計獎月份 <span class="hint">如 202612</span></label><input type="text" id="a_month" inputmode="numeric"></div>
@@ -201,19 +200,6 @@
       </div>
       <button class="btn" id="a_submit">寫入明細</button>
       <div class="msg" id="a_msg" style="display:none"></div>
-    </div>
-    <div class="card">
-      <h2><span class="dot"></span>自己手收 a 清單 <span class="pill" id="selfa_count" style="margin-left:auto"></span></h2>
-      <div class="note" style="margin-bottom:6px">累加到<span class="fa"></span>「自己手收 a」的紀錄，點 ✎ 可修改或刪除。</div>
-      <div class="sheet-wrap"><table class="sheet"><thead><tr><th></th><th>月份</th><th class="num">手收 a</th></tr></thead><tbody id="selfa_body"></tbody></table></div>
-      <div id="sa_edit" class="editbox" style="display:none">
-        <div class="editttl">✎ 修改自己手收 a</div>
-        <div id="sa_head" class="note" style="margin-bottom:8px"></div>
-        <div class="field"><label>手收 a（元）</label><input type="number" id="sa_val" inputmode="numeric"></div>
-        <div style="display:flex;gap:8px"><button class="btn" id="sa_save" style="flex:1">儲存</button><button class="btn ghost" id="sa_cancel" style="flex:1">取消</button></div>
-        <button class="btn danger" id="sa_del" style="margin-top:8px">🗑 刪除此筆</button>
-        <div class="msg" id="sa_msg" style="display:none"></div>
-      </div>
     </div>
     <div class="card">
       <h2><span class="dot"></span>找不到客戶？新增客戶</h2>
@@ -337,13 +323,18 @@ function loadData(s){
   DB.md=vals(s.md).map(r=>({id:r.id||newId(),n:String(r.n||''),m:String(r.m||''),f:Number(r.f)||0,d:r.d==='out'?'out':'in',rm:String(r.rm||''),r:(r.r!=null&&r.r!=='')?Number(r.r):null,note:String(r.note||'')}));
   DB.mp=vals(s.mp).map(p=>({m:String(p.m),a:Number(p.a)||0,disc:(p.disc!=null?Number(p.disc):DB.cfg.disc),def:Number(p.def)||0}));
 }
-function monthParam(m){return DB.mp.find(p=>p.m===String(m))||{m:String(m),a:0,disc:DB.cfg.disc,def:0};}
+function monthParam(m){const s=(DB.src&&DB.src.months)?DB.src.months[String(m)]:null;
+  if(s)return {m:String(m),a:Number(s.t)||0,disc:Number(s.disc)||0,def:Number(s.def)||0,src:true};
+  return {m:String(m),a:0,disc:DB.cfg.disc,def:0,src:false};}
 function rateOf(x){return (x.r!=null&&isFinite(x.r))?x.r:DB.cfg.defRate;}
 function dutyCalc(){const c=DB.cfg;return c.salary*c.months/12*c.mult;}
 function dutyBase(){const c=DB.cfg;return (c.duty!=null&&c.duty!==''&&isFinite(Number(c.duty)))?Number(c.duty):dutyCalc();}
-function allMonths(){return [...new Set(DB.md.map(x=>x.m).concat(DB.mp.filter(p=>p.a||p.def).map(p=>p.m)))].filter(Boolean).sort();}
+function allMonths(){return [...new Set(DB.md.map(x=>x.m))].filter(Boolean).sort();}
 
+const SRC_URL=DB_URL.replace(/db\.json$/,'src.json');
+async function refreshSrc(){try{const r=await fetch(SRC_URL,{cache:'no-store'});DB.src=r.ok?(await r.json()):null;}catch(e){DB.src=null;}}
 async function refresh(){
+  await refreshSrc();
   try{const r=await fetch(DB_URL,{headers:{'Accept':'application/json'},cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();DB.raw=j||{};loadData(DB.raw);return {ok:true};}
   catch(e){DB.raw=null;loadData({});return {ok:false,error:String(e)};}
@@ -389,12 +380,12 @@ function calcMonth(month,over){
 function rmsOf(R){return [...new Set(RMS.concat(Object.keys(R.inBy),Object.keys(R.outFee)))].filter(rm=>rm&&(RMS.includes(rm)||R.inBy[rm]||R.outFee[rm]));}
 
 /* ====== 試算 ====== */
-function readCalc(){return {a:parseFloat($('c_a').value)||0,disc:parseFloat($('c_disc').value)||0,def:parseFloat($('c_def').value)||0};}
+function readCalc(){return {};}
 function renderCalc(){
   const month=$('c_month').value;if(!month)return;
   const c=DB.cfg,R=calcMonth(month,readCalc()),sh=pct(c.share),rl=rmsOf(R);
   // 本月手收
-  let h=`<div class="rline"><span class="k"><span class="tag self">a</span>${esc(FA)}自己</span><span class="v">${fmt(R.mp.a)}</span></div>`;
+  let h=`<div class="rline"><span class="k"><span class="tag self">主程式</span>${esc(FA)}總手收</span><span class="v">${fmt(R.mp.a)}</span></div>`;
   rl.forEach(rm=>{h+=`<div class="rline"><span class="k"><span class="tag in">凱銀介紹</span>${esc(rm)}（當月合計）</span><span class="v">${fmt(R.inBy[rm]||0)}</span></div>`;});
   rl.forEach(rm=>{h+=`<div class="rline"><span class="k"><span class="tag out">介紹給凱銀</span>${esc(rm)}（當月合計）</span><span class="v">${fmt(R.outFee[rm]||0)}</span></div>`;});
   $('o_fees').innerHTML=h;
@@ -427,12 +418,10 @@ function renderCalc(){
   else adv.style.display='none';
   window.__last=R;
 }
-function onMonthChange(){const mp=monthParam($('c_month').value);$('c_a').value=mp.a||0;$('c_disc').value=mp.disc;$('c_def').value=mp.def||0;renderCalc();}
-async function doSaveMonth(){
-  const month=$('c_month').value,v=readCalc();showMsg('c_msg','','儲存中…');
-  const res=await writeDB(d=>{const e=d.mp.find(p=>String(p.m)===String(month));if(e){e.a=v.a;e.disc=v.disc;e.def=v.def;}else d.mp.push({m:String(month),a:v.a,disc:v.disc,def:v.def});});
-  if(res.ok){showMsg('c_msg','ok','✅ 已儲存 '+month+' 參數（a／折扣／遞延）');renderAll();}else showMsg('c_msg','err','✗ 儲存失敗：'+res.error);
-}
+function onMonthChange(){const mp=monthParam($('c_month').value);$('c_a').value=fmt(mp.a);$('c_disc').value=mp.disc;$('c_def').value=fmt(mp.def);
+  const at=DB.src&&DB.src.at?new Date(DB.src.at):null;const el=$('c_src');
+  el.className='msg '+(mp.src?'ok':'err');el.textContent=mp.src?('✅ 已由主程式帶入（主程式最後更新 '+(at?at.toLocaleString('zh-TW',{hour12:false}):'—')+'）'):('⚠️ 主程式 '+$('c_month').value+' 尚無'+FA+'的手收資料，暫以 0 計算；在主程式登打後打開一次主程式即會同步。');
+  renderCalc();}
 function renderSet(){
   const c=DB.cfg;$('s_salary').value=c.salary;$('s_months').value=c.months;$('s_mult').value=c.mult;
   $('s_duty').value=(c.duty!=null&&c.duty!=='')?c.duty:'';$('s_duty_hint').textContent='（公式值 '+fmt(dutyCalc())+'）';
@@ -449,7 +438,7 @@ async function doSaveSet(){
 /* ====== 新增手收 ====== */
 function custLabel(c){return c.n+'（'+DIR_LAB[c.d]+'·'+c.rm+'）';}
 function renderAddForm(){
-  const opts=[{v:'',t:'— 請選擇客戶 —'},{v:SELF_OPT,t:FA+'（累加到自己手收 a）'}].concat(DB.gz.map(c=>({v:c.n,t:custLabel(c)})));
+  const opts=[{v:'',t:'— 請選擇客戶 —'}].concat(DB.gz.map(c=>({v:c.n,t:custLabel(c)})));
   const prev=$('a_cust').value;fillSelect($('a_cust'),opts,opts.some(o=>o.v===prev)?prev:'');
   if(!$('a_month').value)$('a_month').value=curYM();
   fillSelect($('nc_dir'),[{v:'in',t:DIR_FULL.in},{v:'out',t:DIR_FULL.out}],$('nc_dir').value||'in');
@@ -467,7 +456,7 @@ function onCustChange(){
 }
 async function doAdd(){
   const v=$('a_cust').value,month=$('a_month').value.trim(),f=parseFloat($('a_fee').value)||0;
-  if(!v){showMsg('a_msg','err','請先選擇客戶（或「自己手收 a」）');return;}
+  if(!v){showMsg('a_msg','err','請先選擇客戶');return;}
   if(!/^\d{6}$/.test(month)){showMsg('a_msg','err','月份請填 6 碼，如 202612');return;}
   if(!f){showMsg('a_msg','err','請填金額');return;}
   if(v===SELF_OPT){
@@ -495,26 +484,6 @@ async function doAddCust(){
   if(res.ok){showMsg('nc_msg','ok','✅ 已新增客戶：'+n+'（'+DIR_LAB[d]+'·'+rm+'），可在上方選它');$('nc_name').value='';renderAll();}
   else showMsg('nc_msg','err','✗ 新增失敗：'+res.error);
 }
-/* 自己手收 a 清單 */
-function renderSelfA(){
-  const list=DB.mp.filter(p=>p.a>0).sort((x,y)=>y.m.localeCompare(x.m));
-  $('selfa_count').textContent=list.length+' 筆';
-  $('selfa_body').innerHTML=list.length?list.map(p=>`<tr><td style="padding:4px 6px"><button type="button" class="ebtn sa-btn" data-m="${p.m}">✎</button></td><td>${p.m}</td><td class="num">${fmt(p.a)}</td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--ink-soft)">目前沒有自己手收 a 紀錄</td></tr>';
-  document.querySelectorAll('.sa-btn').forEach(b=>b.onclick=()=>openSelfA(b.dataset.m));
-}
-let saM=null;
-function openSelfA(m){saM=m;$('sa_head').textContent=FA+'　月份：'+m;$('sa_val').value=monthParam(m).a;$('sa_msg').style.display='none';$('sa_del').dataset.arm='0';$('sa_del').textContent='🗑 刪除此筆';const p=$('sa_edit');p.style.display='block';p.scrollIntoView({behavior:'smooth',block:'center'});}
-function closeSelfA(){saM=null;$('sa_edit').style.display='none';}
-async function saveSelfA(){
-  if(!saM)return;const v=parseFloat($('sa_val').value)||0;if(v<=0){showMsg('sa_msg','err','金額需大於 0（要移除請按刪除）');return;}
-  const m=saM;showMsg('sa_msg','','儲存中…');
-  const res=await writeDB(d=>{const e=d.mp.find(p=>String(p.m)===m);if(e)e.a=v;else d.mp.push({m,a:v,disc:DB.cfg.disc,def:0});});
-  if(res.ok){closeSelfA();renderAll();$('status').textContent='✅ 已更新 '+m+' 自己手收 a＝'+fmt(v);}else showMsg('sa_msg','err','✗ 儲存失敗：'+res.error);
-}
-function delSelfA(){armBtn($('sa_del'),'🗑 刪除此筆',async()=>{const m=saM;showMsg('sa_msg','','刪除中…');
-  const res=await writeDB(d=>{const e=d.mp.find(p=>String(p.m)===m);if(e)e.a=0;});
-  if(res.ok){closeSelfA();renderAll();$('status').textContent='✅ 已刪除（歸零）'+m+' 自己手收 a';}else showMsg('sa_msg','err','✗ 刪除失敗：'+res.error);});}
-
 /* ====== 客戶 ====== */
 function renderCustomers(){
   $('cust_count').textContent=DB.gz.length+' 位';
@@ -584,7 +553,7 @@ function delEdit(){armBtn($('e_del'),'🗑 刪除此筆',async()=>{const id=edit
 
 /* ====== 月報 ====== */
 function renderReport(){
-  $('report_head').innerHTML='<tr><th>月份</th><th class="num">a</th><th class="num">凱銀介紹</th><th class="num">介紹給凱銀</th><th class="num">稅後獎金</th>'+RMS.map(rm=>`<th class="num">付 ${esc(rm)}</th>`).join('')+'<th class="num">淨得</th></tr>';
+  $('report_head').innerHTML='<tr><th>月份</th><th class="num">主程式</th><th class="num">凱銀介紹</th><th class="num">介紹給凱銀</th><th class="num">稅後獎金</th>'+RMS.map(rm=>`<th class="num">付 ${esc(rm)}</th>`).join('')+'<th class="num">淨得</th></tr>';
   const ms=allMonths().slice().reverse(),cols=RMS.length+6;
   if(!ms.length){$('report_body').innerHTML=`<tr><td colspan="${cols}" style="color:var(--ink-soft)">尚無資料</td></tr>`;return;}
   const T={a:0,K:0,F:0,base:0,net:0};RMS.forEach(rm=>T[rm]=0);let h='';
@@ -597,7 +566,7 @@ function renderReport(){
 function renderAll(){
   const ms=[...new Set(allMonths().concat([curYM()]))].sort().reverse();const pm=$('c_month').value;
   fillSelect($('c_month'),ms,ms.includes(pm)?pm:curYM());
-  renderSet();renderAddForm();renderSelfA();renderCustomers();renderDetail();renderReport();onMonthChange();
+  renderSet();renderAddForm();renderCustomers();renderDetail();renderReport();onMonthChange();
 }
 
 /* ====== 傳送訊息 ====== */
@@ -621,7 +590,7 @@ function buildMsg(withCalc){
   const R=window.__last;if(!R)return '';const c=DB.cfg,sh=pct(c.share),isA=false;
   const L=[`📊 凱銀合作分潤${withCalc?'（含算式）':''}｜${TEAM.team}`,`${R.month}　${FA} × ${RMS.join('・')}`,'────────────'];
   if(withCalc){
-    L.push('〔手收（合併計算級距）〕',`　${FA}自己 a　${fmt(R.mp.a)}`);
+    L.push('〔手收（合併計算級距）〕',`　${FA}主程式總手收　${fmt(R.mp.a)}`);
     RMS.forEach(rm=>{if(R.inBy[rm])L.push(`　凱銀介紹·${rm}　${fmt(R.inBy[rm])}`);});
     RMS.forEach(rm=>{if(R.outFee[rm])L.push(`　介紹給凱銀·${rm}　${fmt(R.outFee[rm])}`);});
     L.push(`　總手收　${fmt(R.total)}`,'','〔計算〕',`　責任額　${fmt(R.d)}${R.mp.def?` ＋ 遞延 ${fmt(R.mp.def)} ＝ ${fmt(R.duty)}`:''}`,
@@ -669,14 +638,11 @@ function buildTabs(){
     $('tabbar').appendChild(d);});
 }
 $('c_month').addEventListener('change',onMonthChange);
-['c_a','c_disc','c_def'].forEach(id=>$(id).addEventListener('input',renderCalc));
-$('c_save').addEventListener('click',doSaveMonth);
 $('set_toggle').addEventListener('click',()=>{const b=$('set_body'),open=b.style.display==='none';b.style.display=open?'block':'none';$('set_arrow').textContent=open?'▾':'▸';});
 $('s_save').addEventListener('click',doSaveSet);
 $('a_cust').addEventListener('change',()=>{$('a_rate').value='';onCustChange();});
 $('a_submit').addEventListener('click',doAdd);
 $('nc_submit').addEventListener('click',doAddCust);
-$('sa_save').addEventListener('click',saveSelfA);$('sa_cancel').addEventListener('click',closeSelfA);$('sa_del').addEventListener('click',delSelfA);
 $('ce_save').addEventListener('click',saveCust);$('ce_cancel').addEventListener('click',closeCust);
 $('d_month').addEventListener('change',()=>{closeEdit();renderDetail();});$('d_rm').addEventListener('change',()=>{closeEdit();renderDetail();});
 $('e_dir').addEventListener('change',syncEditDir);$('e_save').addEventListener('click',saveEdit);$('e_cancel').addEventListener('click',closeEdit);$('e_del').addEventListener('click',delEdit);
